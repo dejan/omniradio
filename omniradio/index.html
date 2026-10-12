@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omni Radio</title>
+<style>
+  :root {
+    --bg: #1f1f1f;
+    --fg: #f2f2f2;
+    --muted: #9a9a9a;
+    --faint: #5a5a5a;
+    --line: rgba(255, 255, 255, 0.08);
+    --panel: #262626;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: var(--sans); overflow: hidden; }
+  body { display: grid; grid-template-rows: auto 1fr auto; }
+  button { font: inherit; color: inherit; }
+
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 18px 0; }
+  header .brand { font-weight: 600; letter-spacing: -0.01em; font-size: 15px; }
+  header .api { font: 11px var(--mono); color: var(--faint); }
+  header .spacer { flex: 1; }
+  .pill {
+    background: transparent; color: var(--muted); border: 1px solid #3a3a3a; border-radius: 999px;
+    font-size: 12px; padding: 5px 12px; cursor: pointer;
+  }
+  .pill:hover { color: var(--fg); border-color: #666; }
+
+  #stage { position: relative; min-height: 0; }
+  canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: none; }
+
+  #keys { position: absolute; left: 18px; bottom: 8px; font: 11px/1.7 var(--mono); color: var(--faint); user-select: none; }
+  #keys kbd { font: inherit; color: var(--muted); }
+
+  #history { padding: 8px 18px 16px; border-top: 1px solid var(--line); min-height: 112px; }
+  #history h2 { margin: 0 0 6px; font: 600 10px var(--sans); letter-spacing: .18em; color: var(--faint); }
+  #history ol { list-style: none; margin: 0; padding: 0; font: 12px/1.75 var(--mono); }
+  #history li { display: flex; gap: 12px; color: var(--muted); white-space: nowrap; }
+  #history li:first-child { color: var(--fg); }
+  #history .t { color: var(--faint); }
+  #history .what { overflow: hidden; text-overflow: ellipsis; }
+  #history .on { color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
+  #history a { color: var(--faint); text-decoration: none; visibility: hidden; }
+  #history a:hover { color: var(--fg); }
+  #history li:hover a { visibility: visible; }
+  #history li.empty { color: var(--faint); }
+
+  /* Station browser */
+  #drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); background: var(--panel);
+    border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .22s ease;
+    display: flex; flex-direction: column; z-index: 5;
+  }
+  #drawer.open { transform: none; box-shadow: -20px 0 60px rgba(0,0,0,.4); }
+  #drawer .top { display: flex; gap: 8px; padding: 14px; border-bottom: 1px solid var(--line); }
+  #drawer input {
+    flex: 1; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 8px;
+    color: var(--fg); padding: 7px 10px; font: 13px var(--sans); outline: none;
+  }
+  #drawer input:focus { border-color: #555; }
+  #drawer .hint { padding: 8px 14px 4px; font-size: 11px; color: var(--faint); }
+  #list { list-style: none; margin: 0; padding: 4px 6px 20px; overflow-y: auto; flex: 1; }
+  #list li { display: flex; align-items: center; border-radius: 8px; }
+  #list li:hover { background: rgba(255,255,255,.04); }
+  #list li.current { background: rgba(255,255,255,.08); }
+  #list .play { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; background: none; border: 0; padding: 7px 8px; cursor: pointer; text-align: left; }
+  #list img, #list .ph { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: #333; flex: none; filter: grayscale(1); }
+  #list .txt { min-width: 0; }
+  #list .name { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #list .sub { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #list .star { background: none; border: 0; cursor: pointer; padding: 8px 10px; font-size: 16px; color: var(--faint); }
+  #list .star.on { color: var(--fg); }
+  #toast {
+    position: fixed; left: 50%; top: 16px; transform: translate(-50%, -8px); opacity: 0; transition: .2s;
+    background: #333; color: var(--fg); font-size: 12px; padding: 6px 12px; border-radius: 999px; pointer-events: none; z-index: 9;
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<header>
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f2f2f2"/><circle cx="12" cy="12" r="2.6" fill="#1f1f1f"/><g stroke="#1f1f1f" stroke-width="1.4" stroke-linecap="round"><path d="M12 7.6V5M15.2 8.8l1.9-1.9M16.4 12H19M15.2 15.2l1.4 1.4M12 16.4v2.2M8.8 15.2l-1.9 1.9M7.6 12H4.6M8.8 8.8 7.1 7.1"/></g></svg>
+  <span class="brand">Omni Radio</span>
+  <span class="api" id="api"></span>
+  <span class="spacer"></span>
+  <button class="pill" id="browse">Stations</button>
+</header>
+
+<div id="stage">
+  <canvas id="dial" aria-label="Station dial"></canvas>
+  <div id="keys">
+    <kbd>space</kbd> play/stop · <kbd>←→</kbd> or scroll tune · <kbd>↑↓</kbd> volume<br>
+    <kbd>1–8</kbd> preset · <kbd>f</kbd> preset on/off · <kbd>s</kbd> stations
+  </div>
+</div>
+
+<section id="history" aria-label="Recently played">
+  <h2>RECENTLY PLAYED</h2>
+  <ol id="played"></ol>
+</section>
+
+<aside id="drawer" aria-label="Stations">
+  <div class="top">
+    <input id="q" type="search" placeholder="Search stations or countries" autocomplete="off">
+    <button class="pill" id="close">Done</button>
+  </div>
+  <div class="hint">★ puts a station on the dial (up to 8).</div>
+  <ul id="list"></ul>
+</aside>
+<div id="toast"></div>
+
+<script>
+(async () => {
+  // ===========================================================================
+  // Catalog — stations.json is the web player's, generated from the app's catalog.rs.
+  // ===========================================================================
+  const data = await (await fetch("stations.json")).json();
+  const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const stations = [...data.stations].sort((a, b) => collator.compare(a.name, b.name));
+  const byUrl = new Map(stations.map((s) => [s.url, s]));
+  const countryName = (s) => data.countries[s.country] ?? s.country;
+  const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+  const MAX_PRESETS = 8;
+  const KEY = "omniradio.dial";
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch { return {}; } })();
+  let presets = (Array.isArray(saved.presets) ? saved.presets : data.defaultFavorites).filter((u) => byUrl.has(u)).slice(0, MAX_PRESETS);
+  let current = byUrl.get(saved.last) ?? byUrl.get(presets[0]) ?? byUrl.get(data.defaultUrl);
+  let volume = typeof saved.volume === "number" ? saved.volume : 0.8;
+  let history = Array.isArray(saved.history) ? saved.history.slice(0, 30) : [];
+  const persist = () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history })); } catch {}
+  };
+
+  // ===========================================================================
+  // Playback. Two <audio> elements: one with crossOrigin, routed through an
+  // analyser so the dial shows the real spectrum, and a plain one for stations
+  // that send no CORS headers (they play, but the page can't read them, so the
+  // spectrum is simulated). As in the app, stop drops the connection.
+  // ===========================================================================
+  class Radio {
+    status = "stopped";           // stopped | loading | playing | error
+    real = false;                 // spectrum comes from the audio itself
+    session = 0;
+    active = null;
+
+    constructor(onChange) {
+      this.onChange = onChange;
+      this.cors = new Audio();
+      this.cors.crossOrigin = "anonymous";
+      this.plain = new Audio();
+      for (const a of [this.cors, this.plain]) {
+        a.preload = "none";
+        const mine = () => this.active === a && (this.status === "loading" || this.status === "playing");
+        a.addEventListener("playing", () => mine() && this.set("playing"));
+        a.addEventListener("waiting", () => mine() && this.set("loading"));
+        a.addEventListener("error", () => mine() && this.fail());
+        a.addEventListener("ended", () => mine() && this.fail());
+      }
+    }
+
+    graph() {
+      if (this.ctx) return;
+      this.ctx = new AudioContext();
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 2048;
+      this.analyser.smoothingTimeConstant = 0.72;
+      this.gain = this.ctx.createGain();
+      this.ctx.createMediaElementSource(this.cors).connect(this.analyser);
+      this.analyser.connect(this.gain).connect(this.ctx.destination);
+      this.bins = new Uint8Array(this.analyser.frequencyBinCount);
+      this.setVolume(volume);
+    }
+
+    async play(url) {
+      const session = this.teardown();
+      this.set("loading");
+      this.graph();
+      void this.ctx.resume();
+      for (const a of [this.cors, this.plain]) {
+        a.src = url;
+        try {
+          await a.play();
+          if (session !== this.session) return;
+          this.active = a;
+          this.real = a === this.cors;
+          return this.set("playing");
+        } catch (e) {
+          if (session !== this.session) return;
+          a.removeAttribute("src"); a.load();
+          if (e?.name === "NotAllowedError") return this.stop();   // autoplay: needs a tap
+          if (e?.name === "AbortError") return;
+        }
+      }
+      this.fail();
+    }
+
+    stop() { this.teardown(); this.set("stopped"); }
+
+    setVolume(v) {
+      if (this.gain) this.gain.gain.value = v;
+      this.cors.volume = 1;
+      this.plain.volume = v;
+    }
+
+    /** Frequency magnitudes 0..255, or null when the audio can't be read. */
+    spectrum() {
+      if (!this.real || this.status !== "playing") return null;
+      this.analyser.getByteFrequencyData(this.bins);
+      return this.bins;
+    }
+
+    teardown() {
+      this.session++;
+      this.active = null;
+      this.real = false;
+      for (const a of [this.cors, this.plain]) {
+        a.pause();
+        if (a.hasAttribute("src")) { a.removeAttribute("src"); a.load(); }
+      }
+      return this.session;
+    }
+
+    fail() { this.teardown(); this.set("error"); }
+    set(s) { this.status = s; this.onChange(); }
+  }
+
+  const radio = new Radio(() => { renderList(); updateMediaSession(); });
+  window.omni = { radio };   // for poking at it from the console
+  const live = () => radio.status === "playing" || radio.status === "loading";
+
+  function play(s) {
+    current = s;
+    persist();
+    void radio.play(s.url);
+    renderList();
+  }
+  const toggle = () => (live() ? radio.stop() : play(current));
+
+  /** Next/previous preset; from a station that isn't one, starts at the first. */
+  function step(by) {
+    if (!presets.length) return;
+    const i = presets.indexOf(current.url);
+    const n = presets.length;
+    play(byUrl.get(presets[i < 0 ? (by > 0 ? 0 : n - 1) : (i + by + n) % n]));
+  }
+
+  // ===========================================================================
+  // Now playing — every station's title from the now-playing service, every 15 s.
+  // ===========================================================================
+  let titles = {};
+  let apiUp = null;
+  async function poll() {
+    try {
+      const res = await fetch("/api/now-playing");
+      if (!res.ok) throw 0;
+      titles = (await res.json()).titles ?? {};
+      apiUp = true;
+    } catch { apiUp = false; }
+    document.getElementById("api").textContent = apiUp ? "" : "now-playing offline";
+    renderList();
+    updateMediaSession();
+  }
+  poll();
+  setInterval(poll, 15000);
+
+  const splitTitle = (t) => {
+    const k = t.indexOf(" - ");
+    return k > 0 ? [t.slice(0, k), t.slice(k + 3)] : ["", t];
+  };
+
+  function noteTitle() {
+    const t = titles[current.url];
+    if (!t || radio.status !== "playing") return;
+    if (history[0]?.title === t && history[0]?.url === current.url) return;
+    history.unshift({ at: Date.now(), url: current.url, station: current.name, title: t });
+    history = history.slice(0, 30);
+    persist();
+    renderHistory();
+  }
+
+  // ===========================================================================
+  // Dial
+  // ===========================================================================
+  const canvas = document.getElementById("dial");
+  const g = canvas.getContext("2d");
+  const FONT = getComputedStyle(document.body).fontFamily;
+  let W = 0, S = 1, cx = 0, cy = 0;
+
+  function resize() {
+    const r = canvas.parentElement.getBoundingClientRect();
+    const size = Math.max(260, Math.min(r.width, r.height) - 16);
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = canvas.style.height = size + "px";
+    canvas.width = canvas.height = Math.round(size * dpr);
+    W = size; S = size / 440; cx = cy = size / 2;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  new ResizeObserver(resize).observe(canvas.parentElement);
+  resize();
+
+  // Authored for a 440px dial.
+  const R_IN = 108, R_OUT = 134, R_BAR = 146, BAR_MAX = 46, BARS_PER_RING = 170;
+  const GAP = 0.035;
+
+  const sectors = () => Math.max(1, presets.length);
+  const span = () => (Math.PI * 2) / sectors();
+  const start = (i) => i * span() + 0.05;
+  const xy = (a, r) => [cx + Math.sin(a) * r * S, cy - Math.cos(a) * r * S];
+
+  const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  const noise = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
+
+  let hover = -1;       // preset under the pointer
+  let volShownAt = -1e9;
+
+  // Spectrum bands: lows in the middle of a sector, highs fanning out to its edges.
+  const BANDS = 24;
+  const bands = new Float32Array(BANDS);
+
+  function updateBands(t) {
+    const bins = radio.spectrum();
+    if (bins) {
+      const nyq = radio.ctx.sampleRate / 2;
+      for (let b = 0; b < BANDS; b++) {
+        const f0 = 45 * Math.pow(14000 / 45, b / BANDS), f1 = 45 * Math.pow(14000 / 45, (b + 1) / BANDS);
+        const i0 = Math.floor((f0 / nyq) * bins.length), i1 = Math.max(i0 + 1, Math.ceil((f1 / nyq) * bins.length));
+        let m = 0;
+        for (let i = i0; i < i1; i++) m = Math.max(m, bins[i]);
+        // Highs carry less energy; tilt them up so the whole fan moves.
+        bands[b] = Math.min(1, Math.pow(m / 255, 1.6) * (1 + (b / BANDS) * 0.9));
+      }
+    } else if (radio.status === "playing") {
+      // Simulated: a kick on the lows, wandering mids and highs.
+      const beat = Math.pow(0.5 + 0.5 * Math.cos(t * Math.PI * 2 * 2.03), 6);
+      for (let b = 0; b < BANDS; b++) {
+        const tilt = 1 - (b / BANDS) * 0.55;
+        const v = (0.25 + 0.6 * noise(t * 3.1 + b * 1.37)) * tilt + (b < 5 ? beat * 0.45 : 0) + 0.15 * noise(t * 13 + b * 7);
+        bands[b] = Math.min(1, v * 0.85);
+      }
+    } else {
+      bands.fill(0);
+    }
+  }
+
+  function ring(r, a, w = 1.2) {
+    g.beginPath(); g.arc(cx, cy, r * S, 0, Math.PI * 2);
+    g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = w; g.stroke();
+  }
+
+  /** Text along an arc, centred on angle a, upright on the lower half, cut to maxArc radians. */
+  function arcText(text, a, r, font, color, spacing = 0, maxArc = Infinity) {
+    g.save();
+    g.font = font; g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle";
+    const rad = r * S;
+    const width = (s) => [...s].reduce((w, ch) => w + g.measureText(ch).width + spacing * S, 0);
+    let chars = [...text];
+    if (width(text) > maxArc * rad) {
+      while (chars.length > 1 && width(chars.join("") + "…") > maxArc * rad) chars.pop();
+      chars = [...(chars.join("").trimEnd() + "…")];
+    }
+    const norm = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const flip = norm > Math.PI / 2 && norm < Math.PI * 1.5;
+    const dir = flip ? -1 : 1;
+    const ws = chars.map((ch) => g.measureText(ch).width + spacing * S);
+    let th = a - (dir * ws.reduce((x, y) => x + y, 0)) / 2 / rad;
+    chars.forEach((ch, k) => {
+      const mid = th + (dir * ws[k]) / 2 / rad;
+      const [x, y] = xy(mid, r);
+      g.save(); g.translate(x, y); g.rotate(flip ? mid + Math.PI : mid); g.fillText(ch, 0, 0); g.restore();
+      th += (dir * ws[k]) / rad;
+    });
+    g.restore();
+  }
+
+  /** Letter-spaced text centred horizontally, cut to maxW pixels. */
+  function spaced(text, y, font, color, sp = 0, maxW = Infinity) {
+    g.font = font; g.fillStyle = color; g.textAlign = "left"; g.textBaseline = "middle";
+    let chars = [...text];
+    const width = (cs) => cs.reduce((w, c) => w + g.measureText(c).width, 0) + sp * S * (cs.length - 1);
+    if (width(chars) > maxW) {
+      while (chars.length > 1 && width([...chars, "…"]) > maxW) chars.pop();
+      chars = [...chars.join("").trimEnd(), "…"];
+    }
+    let x = cx - width(chars) / 2;
+    for (const c of chars) { g.fillText(c, x, y); x += g.measureText(c).width + sp * S; }
+  }
+
+  const pad = (n) => String(n).padStart(2, "0");
+  const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+
+  function frame(now) {
+    const t = now / 1000;
+    updateBands(t);
+    g.clearRect(0, 0, W, W);
+
+    const n = sectors(), sp = span();
+    const onDial = presets.indexOf(current.url);
+    const status = radio.status;
+
+    // --- bars ------------------------------------------------------------
+    const perSector = Math.round(BARS_PER_RING / n);
+    for (let i = 0; i < n; i++) {
+      const a0 = start(i) + GAP, a1 = start(i) + sp - GAP;
+      // A station that isn't a preset plays across the whole ring.
+      const tuned = onDial < 0 ? live() : i === onDial;
+      for (let b = 0; b < perSector; b++) {
+        const f = b / (perSector - 1);
+        const a = a0 + (a1 - a0) * f;
+        const edge = Math.abs(f - 0.5) * 2;             // 0 in the middle, 1 at the edges
+        const shade = 125 + Math.floor(115 * noise(b * 1.7 + i * 31));
+        let len, alpha;
+        if (tuned && status === "playing") {
+          const v = bands[Math.min(BANDS - 1, Math.floor(edge * BANDS))] * (0.82 + 0.18 * noise(t * 7 + b * 2.3));
+          len = 5 + BAR_MAX * v;
+          alpha = onDial < 0 ? 0.75 : 1;
+        } else if (tuned && status === "loading") {
+          // Tuning sweep across the sector.
+          const sweep = Math.exp(-Math.pow(((t * 1.3) % 1.4 - 0.2 - f) * 7, 2));
+          len = 4 + 18 * sweep + 3 * noise(t * 20 + b);
+          alpha = 0.9;
+        } else {
+          // Idle stations murmur; one with a song title on air murmurs a bit louder.
+          const on = titles[presets[i]] ? 1 : 0.5;
+          len = 3 + (5 + 9 * on) * noise(t * 0.6 + b * 0.53 + i * 9) * (1 - edge * 0.4);
+          alpha = (i === hover ? 0.75 : 0.32) * (status === "error" && i === onDial ? 0.5 : 1);
+        }
+        const [x0, y0] = xy(a, R_BAR), [x1, y1] = xy(a, R_BAR + len);
+        g.strokeStyle = `rgba(${shade},${shade},${shade},${alpha})`;
+        g.lineWidth = 4.4 * S; g.lineCap = "butt";
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+        // Hairline grain beyond each bar, as in the reference.
+        const [x2, y2] = xy(a, R_BAR + len + 5 + 12 * noise(b * 0.9 + i * 5 + t * 0.4));
+        g.strokeStyle = `rgba(255,255,255,${tuned ? 0.1 : 0.05})`; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      }
+    }
+
+    // --- rings, dividers, labels -----------------------------------------
+    ring(R_OUT, 0.35); ring(R_IN, 0.35);
+    if (presets.length > 1) for (let i = 0; i < n; i++) {
+      const [x0, y0] = xy(start(i), R_IN), [x1, y1] = xy(start(i), R_OUT);
+      g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    }
+    if (onDial >= 0 && live()) {
+      const a = start(onDial) - Math.PI / 2;
+      g.beginPath(); g.arc(cx, cy, R_OUT * S, a + GAP, a + sp - GAP);
+      g.strokeStyle = status === "playing" ? "rgba(255,255,255,0.95)" : `rgba(255,255,255,${0.4 + 0.4 * Math.sin(t * 6)})`;
+      g.lineWidth = 2.4; g.stroke();
+    }
+
+    presets.forEach((url, i) => {
+      const s = byUrl.get(url);
+      const mid = start(i) + sp / 2;
+      const isCur = i === onDial;
+      const dim = live() && !isCur && i !== hover;
+      arcText(s.name, mid, (R_IN + R_OUT) / 2, `600 ${12 * Math.min(1, Math.sqrt(5 / n)) * S}px ${FONT}`,
+        `rgba(255,255,255,${dim ? 0.45 : i === hover || isCur ? 1 : 0.85})`, 0.3, sp - 0.22);
+      arcText(countryName(s).toLowerCase(), mid, R_OUT + 6, `${8.5 * S}px ${FONT}`,
+        `rgba(150,150,150,${dim ? 0.45 : 0.9})`, 0.4, sp - 0.15);
+      if (isCur && status !== "stopped") {
+        const tag = status === "playing" ? "ON AIR" : status === "loading" ? "TUNING" : "NO SIGNAL";
+        const a = status === "loading" ? 0.5 + 0.5 * Math.sin(t * 6) : 1;
+        arcText(tag, mid, R_IN - 11, `${8 * S}px ${FONT}`, `rgba(175,175,175,${a})`, 1.8);
+      }
+    });
+
+    // Volume: a bright arc along the inner ring for a moment after it changes.
+    const volAge = now - volShownAt;
+    if (volAge < 1600) {
+      const a = Math.min(1, (1600 - volAge) / 300);
+      g.beginPath(); g.arc(cx, cy, R_IN * S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * volume);
+      g.strokeStyle = `rgba(255,255,255,${0.9 * a})`; g.lineWidth = 2.4; g.stroke();
+    }
+
+    // --- centre -------------------------------------------------------------
+    const maxW = R_IN * 1.6 * S;
+    const grey = "rgba(170,170,170,1)";
+    if (hover >= 0 && hover !== onDial) {
+      // Preview what another preset is playing.
+      const s = byUrl.get(presets[hover]);
+      const [artist, song] = titles[s.url] ? splitTitle(titles[s.url]) : ["", ""];
+      spaced(`PRESET ${hover + 1} · ${countryName(s).toUpperCase()}`, cy - 46 * S, `300 ${10 * S}px ${FONT}`, grey, 2, maxW);
+      spaced(s.name, cy - 16 * S, `200 ${22 * S}px ${FONT}`, "#f4f4f4", 0, maxW);
+      if (song) {
+        spaced(artist.toUpperCase(), cy + 14 * S, `${8.5 * S}px ${FONT}`, grey, 1.4, maxW);
+        spaced(song, cy + 30 * S, `${11 * S}px ${FONT}`, "#e0e0e0", 0, maxW * 0.9);
+      } else if (apiUp) {
+        spaced("NO SONG TITLE", cy + 18 * S, `${8.5 * S}px ${FONT}`, grey, 1.4, maxW);
+      }
+      spaced("CLICK TO TUNE", cy + 56 * S, `${7.5 * S}px ${FONT}`, "rgba(120,120,120,1)", 2);
+    } else {
+      const d = new Date();
+      const top = volAge < 1600 ? `VOLUME ${Math.round(volume * 100)}` : `${pad(d.getDate())} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+      spaced(top, cy - 50 * S, `300 ${14 * S}px ${FONT}`, grey, 2.2);
+      g.font = `200 ${36 * S}px ${FONT}`; g.fillStyle = "#f4f4f4"; g.textAlign = "center";
+      g.fillText(`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`, cx, cy - 8 * S);
+
+      const title = titles[current.url];
+      if (status === "stopped") {
+        spaced(`${current.name.toUpperCase()} · SPACE TO PLAY`, cy + 30 * S, `${8.5 * S}px ${FONT}`, grey, 0.8, maxW);
+      } else if (status === "error") {
+        spaced(`NO SIGNAL · ${current.name.toUpperCase()}`, cy + 30 * S, `${8.5 * S}px ${FONT}`, grey, 0.8, maxW);
+      } else {
+        const lead = status === "loading" ? "TUNING" : "ON AIR";
+        spaced(`${lead} · ${current.name.toUpperCase()}`, cy + 28 * S, `${8.5 * S}px ${FONT}`, grey, 0.8, maxW);
+        if (title) {
+          const [artist, song] = splitTitle(title);
+          spaced(song, cy + 47 * S, `500 ${12 * S}px ${FONT}`, "#f0f0f0", 0, maxW * 0.86);
+          if (artist) spaced(artist, cy + 63 * S, `${10 * S}px ${FONT}`, "rgba(160,160,160,1)", 0, maxW * 0.8);
+        }
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ===========================================================================
+  // Pointer & keys
+  // ===========================================================================
+  function sectorAt(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = e.clientX - r.left - cx, y = e.clientY - r.top - cy;
+    const d = Math.hypot(x, y) / S;
+    if (d < R_IN - 4) return "centre";
+    if (d > R_BAR + BAR_MAX + 24 || !presets.length) return -1;
+    let a = Math.atan2(x, -y); if (a < 0) a += Math.PI * 2;
+    return Math.floor(((a - start(0) + Math.PI * 4) % (Math.PI * 2)) / span());
+  }
+  canvas.addEventListener("pointermove", (e) => {
+    const s = sectorAt(e);
+    hover = typeof s === "number" ? s : -1;
+    canvas.style.cursor = s === -1 ? "default" : "pointer";
+  });
+  canvas.addEventListener("pointerleave", () => { hover = -1; });
+  canvas.addEventListener("click", (e) => {
+    const s = sectorAt(e);
+    if (s === "centre") return toggle();
+    if (s < 0) return;
+    const st = byUrl.get(presets[s]);
+    if (st === current && live()) radio.stop(); else play(st);
+  });
+  let wheel = 0;
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    wheel += e.deltaY;
+    if (Math.abs(wheel) > 80) { step(Math.sign(wheel)); wheel = 0; }
+  }, { passive: false });
+
+  function setVolume(v) {
+    volume = Math.round(Math.min(1, Math.max(0, v)) * 100) / 100;
+    radio.setVolume(volume);
+    volShownAt = performance.now();
+    persist();
+  }
+
+  function togglePreset(s) {
+    if (presets.includes(s.url)) presets = presets.filter((u) => u !== s.url);
+    else if (presets.length >= MAX_PRESETS) return toast(`The dial holds ${MAX_PRESETS} stations — remove one first`);
+    else { presets = [...presets, s.url]; toast(`${s.name} is on the dial`); }
+    hover = -1;
+    persist(); renderList();
+  }
+
+  const drawer = document.getElementById("drawer");
+  const q = document.getElementById("q");
+  const openDrawer = (open) => {
+    drawer.classList.toggle("open", open);
+    if (open) { renderList(); setTimeout(() => q.focus(), 50); } else q.blur();
+  };
+  document.getElementById("browse").onclick = () => openDrawer(!drawer.classList.contains("open"));
+  document.getElementById("close").onclick = () => openDrawer(false);
+  q.addEventListener("input", renderList);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") return openDrawer(false);
+    if (e.target === q || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === " ") { e.preventDefault(); toggle(); }
+    else if (e.key === "ArrowRight") step(1);
+    else if (e.key === "ArrowLeft") step(-1);
+    else if (e.key === "ArrowUp") { e.preventDefault(); setVolume(volume + 0.05); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
+    else if (e.key === "f") togglePreset(current);
+    else if (e.key === "s" || e.key === "/") { e.preventDefault(); openDrawer(true); }
+    else if (/^[1-8]$/.test(e.key) && presets[+e.key - 1]) play(byUrl.get(presets[+e.key - 1]));
+  });
+
+  // ===========================================================================
+  // Station list, history, media session
+  // ===========================================================================
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const list = document.getElementById("list");
+
+  function renderList() {
+    if (!drawer.classList.contains("open")) return;
+    const words = fold(q.value).split(/\s+/).filter(Boolean);
+    const shown = stations.filter((s) => {
+      const hay = fold(`${s.name} ${countryName(s)} ${s.country}`);
+      return words.every((w) => hay.includes(w));
+    });
+    list.innerHTML = shown.map((s) => {
+      const on = presets.includes(s.url);
+      const img = s.logo ? `<img src="${esc(s.logo)}" alt="" loading="lazy" onerror="this.className='ph';this.removeAttribute('src')">` : `<span class="ph"></span>`;
+      return `<li class="${s === current ? "current" : ""}" data-url="${esc(s.url)}">
+        <button class="play">${img}<span class="txt"><span class="name">${esc(s.name)}</span>
+        <span class="sub">${esc(titles[s.url] ?? countryName(s))}</span></span></button>
+        <button class="star ${on ? "on" : ""}" aria-pressed="${on}" aria-label="${on ? "Remove from" : "Put on"} the dial">${on ? "★" : "☆"}</button></li>`;
+    }).join("") || `<li style="padding:24px;color:var(--faint)">No stations match.</li>`;
+  }
+  list.addEventListener("click", (e) => {
+    const li = e.target.closest("li[data-url]"); if (!li) return;
+    const s = byUrl.get(li.dataset.url);
+    if (e.target.closest(".star")) togglePreset(s); else play(s);
+  });
+
+  const played = document.getElementById("played");
+  function renderHistory() {
+    if (!history.length) { played.innerHTML = `<li class="empty">Song titles you hear show up here.</li>`; return; }
+    played.innerHTML = history.slice(0, 5).map((h) => {
+      const d = new Date(h.at), q = encodeURIComponent(h.title);
+      return `<li><span class="t">${pad(d.getHours())}:${pad(d.getMinutes())}</span>
+        <span class="what">${esc(h.title)}</span><span class="on">· ${esc(h.station)}</span>
+        <a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">Spotify ↗</a>
+        <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener">YouTube ↗</a></li>`;
+    }).join("");
+  }
+  renderHistory();
+
+  function updateMediaSession() {
+    noteTitle();
+    document.title = live() ? `${current.name} · Omni Radio` : "Omni Radio";
+    if (!("mediaSession" in navigator)) return;
+    const t = titles[current.url];
+    const [artist, song] = t ? splitTitle(t) : ["", ""];
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: song || current.name,
+      artist: t ? (artist ? `${artist} · ${current.name}` : current.name) : countryName(current),
+      album: "Omni Radio",
+      artwork: current.logo ? [{ src: current.logo }] : [],
+    });
+    navigator.mediaSession.playbackState = live() ? "playing" : "paused";
+  }
+  if ("mediaSession" in navigator) {
+    const set = (a, h) => { try { navigator.mediaSession.setActionHandler(a, h); } catch {} };
+    set("play", () => play(current));
+    set("pause", () => radio.stop());
+    set("stop", () => radio.stop());
+    set("nexttrack", () => step(1));
+    set("previoustrack", () => step(-1));
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
+  }
+})();
+</script>
+</body>
+</html>
