@@ -49,7 +49,9 @@
   #keys kbd { font: inherit; color: var(--muted); }
 
   /* Bottom panel: recently played, stations and themes side by side; one at a time on narrow screens. */
-  #panel { display: grid; grid-template-columns: 50fr 35fr 15fr; height: clamp(133px, 22.4vh, 224px); border-top: 1px solid var(--line); }
+  #panel { display: grid; grid-template-columns: 50fr 35fr 15fr; height: clamp(133px, 22.4vh, 224px); border-top: 1px solid var(--line); overflow: hidden; transition: height .3s ease, border-color .3s ease; }
+  #panel.collapsed { height: 0; border-top-color: transparent; }
+  @media (prefers-reduced-motion: reduce) { #panel { transition: none; } }
   #panel > section { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px 18px 10px; }
   #panel > section + section { border-left: 1px solid var(--line); }
   #panel .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; min-height: 26px; }
@@ -126,7 +128,7 @@
 <div id="stage">
   <canvas id="dial" aria-label="Station dial"></canvas>
   <div id="keys">
-    <kbd>space</kbd> play/stop · <kbd>←→</kbd> or scroll tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>w</kbd> full ring
+    <kbd>space</kbd> play/stop · <kbd>←→</kbd> or scroll tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>w</kbd> full ring · <kbd>p</kbd> panel
   </div>
 </div>
 
@@ -196,8 +198,9 @@ import { NowPlaying } from "./nowplaying.ts";
   let theme = typeof saved.theme === "string" ? saved.theme : undefined;
   // The spectrum of what's on, on its preset or spread around the whole dial.
   let full = saved.full === true;
+  let collapsed = saved.collapsed === true;
   const persist = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history, theme, full })); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history, theme, full, collapsed })); } catch {}
   };
 
   // ===========================================================================
@@ -395,7 +398,10 @@ import { NowPlaying } from "./nowplaying.ts";
     W = size; S = size / 440; cx = cy = size / 2;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  new ResizeObserver(resize).observe(canvas.parentElement);
+  // Resizing clears the canvas, and the observer fires after this frame has drawn, so the
+  // next frame picks the new size up just before it draws.
+  let resized = false;
+  new ResizeObserver(() => { resized = true; }).observe(canvas.parentElement);
   resize();
 
   // Authored for a 440px dial.
@@ -510,6 +516,7 @@ import { NowPlaying } from "./nowplaying.ts";
 
 
   function frame(now) {
+    if (resized) { resized = false; resize(); }
     const t = now / 1000;
     updateBands(t);
     g.clearRect(0, 0, W, W);
@@ -704,6 +711,7 @@ import { NowPlaying } from "./nowplaying.ts";
   }
 
   const panel = document.getElementById("panel");
+  panel.classList.toggle("collapsed", collapsed);
   const q = document.getElementById("q");
   /** Narrow screens show one half of the panel at a time. */
   const show = (which) => { panel.dataset.show = which; };
@@ -735,6 +743,7 @@ import { NowPlaying } from "./nowplaying.ts";
     else if (e.key === "ArrowUp") { e.preventDefault(); setVolume(volume + 0.05); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
     else if (e.key === "w") { full = !full; persist(); }
+    else if (e.key === "p") { panel.classList.toggle("collapsed", collapsed = !collapsed); persist(); }
     // 1–5 name places on the dial, clockwise from the top, whichever preset has turned there.
     else if (/^[1-5]$/.test(e.key)) { const n = sectors(); pick(((+e.key - 1 - Math.round(rotTo / span())) % n + n) % n); }
   });
