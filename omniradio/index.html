@@ -7,6 +7,12 @@
 <meta name="referrer" content="no-referrer">
 <title>Omni Radio</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#15111f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Omni Radio">
 <script>
   // Set the theme before first paint: the one picked, else Prism.
   try {
@@ -385,10 +391,10 @@ import { NowPlaying } from "./nowplaying.ts";
   readPalette();
   /** The ink (or accent) at alpha a, k of the way from the background to it. */
   const ink = (a, k = 1, to = pal.ink) => `rgba(${pal.bg.map((b, i) => Math.round(b + (to[i] - b) * k))},${a})`;
-  /** The colour at angle `at` round the dial as [r, g, b]: a hue in a rainbow theme, else the ink (or accent). */
-  function tint(at, base = pal.ink) {
+  /** The colour at angle `at` round the dial as [r, g, b]: a hue (at saturation sat) in a rainbow theme, else the ink (or accent). */
+  function tint(at, base = pal.ink, sat = 0.9) {
     if (!pal.rainbow || at === undefined) return base;
-    const h = ((at * 180) / Math.PI + 320) / 30, sat = 0.9, l = pal.rainbow, m = sat * Math.min(l, 1 - l);
+    const h = ((at * 180) / Math.PI + 320) / 30, l = pal.rainbow, m = sat * Math.min(l, 1 - l);
     return [0, 8, 4].map((n) => { const k = (n + h) % 12; return Math.round(255 * (l - m * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); });
   }
   /** A bar's colour: the ink (or accent) at alpha a, tinted by its angle in a rainbow theme. */
@@ -644,7 +650,17 @@ import { NowPlaying } from "./nowplaying.ts";
     if (volAge < 1600) {
       const a = Math.min(1, (1600 - volAge) / 300);
       g.beginPath(); g.arc(cx, cy, R_IN * S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * volume);
-      g.strokeStyle = accent(0.9 * a, 1, Math.PI * 2 * volume); g.lineWidth = 2.4; g.stroke();
+      if (pal.rainbow) {
+        // Rainbow themes: the arc runs through the hues it sweeps (the whole palette at 100%),
+        // grey when quiet and fully saturated when loud.
+        const grad = g.createConicGradient(-Math.PI / 2, cx, cy);
+        for (let i = 0; i <= 24; i++) {
+          const at = (Math.PI * 2 * volume * i) / 24;
+          grad.addColorStop((volume * i) / 24, ink(0.9 * a, 1, tint(at, pal.accent, 0.9 * volume)));
+        }
+        g.strokeStyle = grad;
+      } else g.strokeStyle = accent(0.9 * a, 1);
+      g.lineWidth = 2.4; g.stroke();
     }
 
     // --- centre: the hovered preset, else the station that's on ------------
@@ -766,6 +782,8 @@ import { NowPlaying } from "./nowplaying.ts";
     themeList.innerHTML = Object.entries(THEMES).map(([key, label]) =>
       `<li class="${key === name ? "current" : ""}" data-theme-pick="${key}"><button class="play">` +
       `<span class="name">${label}</span></button></li>`).join("");
+    // The browser's (or installed app's) title bar takes the theme's background.
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
     readPalette();
   }
   themeList.addEventListener("click", (e) => {
@@ -828,7 +846,7 @@ import { NowPlaying } from "./nowplaying.ts";
       title: song || current.name,
       artist: t ? (artist ? `${artist} · ${current.name}` : current.name) : countryName(current),
       album: "Omni Radio",
-      artwork: current.logo ? [{ src: current.logo }] : [],
+      artwork: current.logo ? [{ src: current.logo }] : [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }],
     });
     navigator.mediaSession.playbackState = live() ? "playing" : "paused";
   }
@@ -848,6 +866,9 @@ import { NowPlaying } from "./nowplaying.ts";
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 1800);
   }
 })();
+
+// Installable as an app: the service worker keeps the shell for opening offline.
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
 </html>
