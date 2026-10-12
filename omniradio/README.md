@@ -40,4 +40,5 @@ way out), so any static host works once that file is built to JS.
   `--accent`); the dial reads them back and mixes its greys from them, and the station
   that's on is drawn in the accent.
 - **Keys**: space play/stop, ←/→ or scroll to tune, ↑/↓ volume, 1–5 presets, s opens the
-  station browser, t changes the theme.
+  station browser, t changes the theme, w spreads the spectrum of what's on around the
+  whole dial (lows at its preset, highs opposite) instead of only across its preset.

@@ -106,7 +106,7 @@
   <canvas id="dial" aria-label="Station dial"></canvas>
   <div id="keys">
     <kbd>space</kbd> play/stop · <kbd>←→</kbd> or scroll tune · <kbd>↑↓</kbd> volume<br>
-    <kbd>1–5</kbd> preset · <kbd>s</kbd> stations · <kbd>t</kbd> theme
+    <kbd>1–5</kbd> preset · <kbd>s</kbd> stations · <kbd>t</kbd> theme · <kbd>w</kbd> full ring
   </div>
 </div>
 
@@ -164,8 +164,10 @@ import { NowPlaying } from "./nowplaying.ts";
   let history = Array.isArray(saved.history) ? saved.history.slice(0, HISTORY) : [];
   // Unset until one is picked: until then the theme follows the system's light or dark.
   let theme = typeof saved.theme === "string" ? saved.theme : undefined;
+  // The spectrum of what's on, on its preset or spread around the whole dial.
+  let full = saved.full === true;
   const persist = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history, theme })); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history, theme, full })); } catch {}
   };
 
   // ===========================================================================
@@ -476,8 +478,35 @@ import { NowPlaying } from "./nowplaying.ts";
     g.translate(cx, cy); g.rotate(rot); g.translate(-cx, -cy);
 
     // --- bars ------------------------------------------------------------
+    /** One bar of length len at angle a, with the hairline grain beyond it. */
+    const bar = (a, len, color, grain, seed) => {
+      const [x0, y0] = xy(a, R_BAR), [x1, y1] = xy(a, R_BAR + len);
+      g.strokeStyle = color; g.lineWidth = 4.4 * S; g.lineCap = "butt";
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      // Hairline grain beyond each bar, as in the reference.
+      const [x2, y2] = xy(a, R_BAR + len + 5 + 12 * noise(seed + t * 0.4));
+      g.strokeStyle = ink(grain); g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    };
     const perSector = Math.round(BARS_PER_RING / n);
-    for (let i = 0; i < n; i++) {
+    if (full && live()) {
+      // One fan around the whole dial: lows at the preset that's on, highs opposite it.
+      const mid = onDial < 0 ? 0 : start(onDial) + sp / 2;
+      for (let b = 0; b < BARS_PER_RING; b++) {
+        const u = b / BARS_PER_RING;
+        const edge = u < 0.5 ? u * 2 : (1 - u) * 2;       // 0 at the preset, 1 opposite
+        const shade = 0.45 + 0.54 * noise(b * 1.7);
+        let len;
+        if (status === "playing") {
+          len = 5 + BAR_MAX * bands[Math.min(BANDS - 1, Math.floor(edge * BANDS))] * (0.82 + 0.18 * noise(t * 7 + b * 2.3));
+        } else {
+          // Tuning sweep, out from the preset both ways.
+          const sweep = Math.exp(-Math.pow(((t * 1.3) % 1.4 - 0.2 - edge) * 7, 2));
+          len = 4 + 18 * sweep + 3 * noise(t * 20 + b);
+        }
+        bar(mid + u * Math.PI * 2, len, accent(status === "playing" ? 1 : 0.9, shade), 0.1, b * 0.9);
+      }
+    } else for (let i = 0; i < n; i++) {
       const a0 = start(i) + GAP, a1 = start(i) + sp - GAP;
       // A station that isn't a preset plays across the whole ring.
       const tuned = onDial < 0 ? live() : i === onDial;
@@ -502,14 +531,8 @@ import { NowPlaying } from "./nowplaying.ts";
           len = 3 + (5 + 9 * on) * noise(t * 0.6 + b * 0.53 + i * 9) * (1 - edge * 0.4);
           alpha = (i === hover ? 0.75 : 0.32) * (status === "error" && i === onDial ? 0.5 : 1);
         }
-        const [x0, y0] = xy(a, R_BAR), [x1, y1] = xy(a, R_BAR + len);
-        g.strokeStyle = tuned && status !== "stopped" && status !== "error" ? accent(alpha, shade) : ink(alpha, shade);
-        g.lineWidth = 4.4 * S; g.lineCap = "butt";
-        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-        // Hairline grain beyond each bar, as in the reference.
-        const [x2, y2] = xy(a, R_BAR + len + 5 + 12 * noise(b * 0.9 + i * 5 + t * 0.4));
-        g.strokeStyle = ink(tuned ? 0.1 : 0.05); g.lineWidth = 1;
-        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        bar(a, len, tuned && status !== "stopped" && status !== "error" ? accent(alpha, shade) : ink(alpha, shade),
+          tuned ? 0.1 : 0.05, b * 0.9 + i * 5);
       }
     }
 
@@ -642,6 +665,7 @@ import { NowPlaying } from "./nowplaying.ts";
     else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
     else if (e.key === "s" || e.key === "/") { e.preventDefault(); openDrawer(true); }
     else if (e.key === "t") nextTheme();
+    else if (e.key === "w") { full = !full; persist(); }
     // 1–5 name places on the dial, clockwise from the top, whichever preset has turned there.
     else if (/^[1-5]$/.test(e.key)) { const n = sectors(); pick(((+e.key - 1 - Math.round(rotTo / span())) % n + n) % n); }
   });
