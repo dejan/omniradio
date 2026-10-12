@@ -401,6 +401,11 @@ import { NowPlaying } from "./nowplaying.ts";
   }
   let volShownAt = -1e9;
 
+  // When the radio stops, the bars ease down to rest instead of snapping there.
+  const FADE_MS = 900;
+  const shown = new Float32Array(BARS_PER_RING * 2);   // last drawn length of each bar
+  let wasLive = false, fadeUntil = 0, lastFrame = 0;
+
   // Spectrum bands: lows in the middle of a sector, highs fanning out to its edges.
   const BANDS = 24;
   const bands = new Float32Array(BANDS);
@@ -484,6 +489,16 @@ import { NowPlaying } from "./nowplaying.ts";
     const n = sectors(), sp = span();
     const onDial = presets.indexOf(current.url);
     const status = radio.status;
+    const isLive = live();
+    if (wasLive && !isLive) fadeUntil = now + FADE_MS;
+    if (isLive) fadeUntil = 0;
+    wasLive = isLive;
+    const fading = now < fadeUntil;
+    const fadeLeft = fading ? (fadeUntil - now) / FADE_MS : 0;   // 1 → 0 over the fade
+    const ease = 1 - Math.exp(-(now - lastFrame) / 140);
+    lastFrame = now;
+    /** Bar j's length: target, or eased toward it while fading out. */
+    const settle = (j, target) => (shown[j] = fading ? shown[j] + (target - shown[j]) * ease : target);
     spin(now);
     g.save();
     g.translate(cx, cy); g.rotate(rot); g.translate(-cx, -cy);
@@ -500,7 +515,7 @@ import { NowPlaying } from "./nowplaying.ts";
       g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
     };
     const perSector = Math.round(BARS_PER_RING / n);
-    if (full && live()) {
+    if (full && (isLive || fading)) {
       // One fan around the whole dial: lows at the preset that's on, highs opposite it.
       const mid = onDial < 0 ? 0 : start(onDial) + sp / 2;
       for (let b = 0; b < BARS_PER_RING; b++) {
@@ -508,19 +523,22 @@ import { NowPlaying } from "./nowplaying.ts";
         const edge = u < 0.5 ? u * 2 : (1 - u) * 2;       // 0 at the preset, 1 opposite
         const shade = 0.45 + 0.54 * noise(b * 1.7);
         let len;
-        if (status === "playing") {
+        if (!isLive) {
+          len = 3;                                         // stopped: sink to rest
+        } else if (status === "playing") {
           len = 5 + BAR_MAX * bands[Math.min(BANDS - 1, Math.floor(edge * BANDS))] * (0.82 + 0.18 * noise(t * 7 + b * 2.3));
         } else {
           // Tuning sweep, out from the preset both ways.
           const sweep = Math.exp(-Math.pow(((t * 1.3) % 1.4 - 0.2 - edge) * 7, 2));
           len = 4 + 18 * sweep + 3 * noise(t * 20 + b);
         }
-        bar(mid + u * Math.PI * 2, len, accent(status === "playing" ? 1 : 0.9, shade, mid + u * Math.PI * 2), 0.1, b * 0.9);
+        const alpha = isLive ? (status === "playing" ? 1 : 0.9) : 0.32 + 0.6 * fadeLeft;
+        bar(mid + u * Math.PI * 2, settle(b, len), accent(alpha, shade, mid + u * Math.PI * 2), 0.1, b * 0.9);
       }
     } else for (let i = 0; i < n; i++) {
       const a0 = start(i) + GAP, a1 = start(i) + sp - GAP;
       // A station that isn't a preset plays across the whole ring.
-      const tuned = onDial < 0 ? live() : i === onDial;
+      const tuned = onDial < 0 ? isLive || fading : i === onDial;
       for (let b = 0; b < perSector; b++) {
         const f = b / (perSector - 1);
         const a = a0 + (a1 - a0) * f;
@@ -542,7 +560,8 @@ import { NowPlaying } from "./nowplaying.ts";
           len = 3 + (5 + 9 * on) * noise(t * 0.6 + b * 0.53 + i * 9) * (1 - edge * 0.4);
           alpha = (i === hover ? 0.75 : 0.32) * (status === "error" && i === onDial ? 0.5 : 1);
         }
-        bar(a, len, tuned && status !== "stopped" && status !== "error" ? accent(alpha, shade, a) : ink(alpha, shade, tint(a)),
+        const glow = tuned && (fading || (status !== "stopped" && status !== "error"));
+        bar(a, settle(i * perSector + b, len), glow ? accent(alpha, shade, a) : ink(alpha, shade, tint(a)),
           tuned ? 0.1 : 0.05, b * 0.9 + i * 5);
       }
     }
