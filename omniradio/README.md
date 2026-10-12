@@ -34,5 +34,10 @@ way out), so any static host works once that file is built to JS.
   Hovering another preset previews what it's playing, and titles you hear are listed with
   Spotify/YouTube search links. The page sends no Referer, which SomaFM's streams refuse
   from other sites.
+- **Themes**: Graphite, Paper, Amber, Phosphor and Midnight, picked with the button in the
+  header or `t`. Until one is picked the page follows the system (Paper when it's light,
+  Graphite when it's dark). Each theme is a few CSS variables (`--bg`, `--panel`, `--ink`,
+  `--accent`); the dial reads them back and mixes its greys from them, and the station
+  that's on is drawn in the accent.
 - **Keys**: space play/stop, ←/→ or scroll to tune, ↑/↓ volume, 1–5 presets, s opens the
-  station browser.
+  station browser, t changes the theme.

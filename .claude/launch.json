@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "omniradio",
+      "runtimeExecutable": "bun",
+      "runtimeArgs": ["omniradio/serve.ts"],
+      "port": 5555
+    }
+  ]
+}

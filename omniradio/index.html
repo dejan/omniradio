@@ -6,14 +6,26 @@
 <!-- Some stations (SomaFM) answer 403 to streams requested from another site's pages. -->
 <meta name="referrer" content="no-referrer">
 <title>Omni Radio</title>
+<script>
+  // Set the theme before first paint: the one picked, else light or dark as the system is.
+  try {
+    const picked = JSON.parse(localStorage.getItem("omniradio.dial") ?? "{}")?.theme;
+    document.documentElement.dataset.theme = picked || (matchMedia("(prefers-color-scheme: light)").matches ? "paper" : "graphite");
+  } catch {}
+</script>
 <style>
+  /* Themes. --ink is the foreground and --accent the station that's on, both as "r g b";
+     the dial mixes its greys from --bg and --ink. */
+  :root, [data-theme="graphite"] { --bg: #1f1f1f; --panel: #262626; --ink: 242 242 242; --accent: 242 242 242; color-scheme: dark; }
+  [data-theme="paper"]    { --bg: #efece4; --panel: #e6e2d8; --ink: 34 32 30;    --accent: 226 88 34;   color-scheme: light; }
+  [data-theme="amber"]    { --bg: #15100a; --panel: #1d160e; --ink: 255 204 140; --accent: 255 150 50;  color-scheme: dark; }
+  [data-theme="phosphor"] { --bg: #08110b; --panel: #0e1912; --ink: 160 245 180; --accent: 90 255 140;  color-scheme: dark; }
+  [data-theme="midnight"] { --bg: #0f1522; --panel: #151c2b; --ink: 214 224 245; --accent: 110 168 255; color-scheme: dark; }
   :root {
-    --bg: #1f1f1f;
-    --fg: #f2f2f2;
-    --muted: #9a9a9a;
-    --faint: #5a5a5a;
-    --line: rgba(255, 255, 255, 0.08);
-    --panel: #262626;
+    --fg: rgb(var(--ink));
+    --muted: color-mix(in srgb, var(--fg) 58%, var(--bg));
+    --faint: color-mix(in srgb, var(--fg) 30%, var(--bg));
+    --line: rgb(var(--ink) / 0.08);
     --mono: ui-monospace, "SF Mono", Menlo, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
   }
@@ -26,10 +38,10 @@
   header .brand { font-weight: 600; letter-spacing: -0.01em; font-size: 15px; }
   header .spacer { flex: 1; }
   .pill {
-    background: transparent; color: var(--muted); border: 1px solid #3a3a3a; border-radius: 999px;
+    background: transparent; color: var(--muted); border: 1px solid rgb(var(--ink) / 0.18); border-radius: 999px;
     font-size: 12px; padding: 5px 12px; cursor: pointer;
   }
-  .pill:hover { color: var(--fg); border-color: #666; }
+  .pill:hover { color: var(--fg); border-color: rgb(var(--ink) / 0.4); }
 
   #stage { position: relative; min-height: 0; }
   canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: none; }
@@ -59,32 +71,33 @@
   #drawer.open { transform: none; box-shadow: -20px 0 60px rgba(0,0,0,.4); }
   #drawer .top { display: flex; gap: 8px; padding: 14px; border-bottom: 1px solid var(--line); }
   #drawer input {
-    flex: 1; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 8px;
+    flex: 1; background: rgb(var(--ink) / 0.05); border: 1px solid var(--line); border-radius: 8px;
     color: var(--fg); padding: 7px 10px; font: 13px var(--sans); outline: none;
   }
-  #drawer input:focus { border-color: #555; }
+  #drawer input:focus { border-color: rgb(var(--ink) / 0.3); }
   #drawer .hint { padding: 8px 14px 4px; font-size: 11px; color: var(--faint); }
   #list { list-style: none; margin: 0; padding: 4px 6px 20px; overflow-y: auto; flex: 1; }
   #list li { display: flex; align-items: center; border-radius: 8px; }
-  #list li:hover { background: rgba(255,255,255,.04); }
-  #list li.current { background: rgba(255,255,255,.08); }
+  #list li:hover { background: rgb(var(--ink) / 0.04); }
+  #list li.current { background: rgb(var(--ink) / 0.08); }
   #list .play { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; background: none; border: 0; padding: 7px 8px; cursor: pointer; text-align: left; }
-  #list img, #list .ph { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: #333; flex: none; filter: grayscale(1); }
+  #list img, #list .ph { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: rgb(var(--ink) / 0.12); flex: none; filter: grayscale(1); }
   #list .txt { min-width: 0; }
   #list .name { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #list .sub { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #toast {
     position: fixed; left: 50%; top: 16px; transform: translate(-50%, -8px); opacity: 0; transition: .2s;
-    background: #333; color: var(--fg); font-size: 12px; padding: 6px 12px; border-radius: 999px; pointer-events: none; z-index: 9;
+    background: color-mix(in srgb, var(--fg) 15%, var(--bg)); color: var(--fg); font-size: 12px; padding: 6px 12px; border-radius: 999px; pointer-events: none; z-index: 9;
   }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body>
 <header>
-  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f2f2f2"/><circle cx="12" cy="12" r="2.6" fill="#1f1f1f"/><g stroke="#1f1f1f" stroke-width="1.4" stroke-linecap="round"><path d="M12 7.6V5M15.2 8.8l1.9-1.9M16.4 12H19M15.2 15.2l1.4 1.4M12 16.4v2.2M8.8 15.2l-1.9 1.9M7.6 12H4.6M8.8 8.8 7.1 7.1"/></g></svg>
+  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" style="fill: var(--fg)"/><circle cx="12" cy="12" r="2.6" style="fill: var(--bg)"/><g style="stroke: var(--bg)" stroke-width="1.4" stroke-linecap="round"><path d="M12 7.6V5M15.2 8.8l1.9-1.9M16.4 12H19M15.2 15.2l1.4 1.4M12 16.4v2.2M8.8 15.2l-1.9 1.9M7.6 12H4.6M8.8 8.8 7.1 7.1"/></g></svg>
   <span class="brand">Omni Radio</span>
   <span class="spacer"></span>
+  <button class="pill" id="theme" title="Theme (t)"></button>
   <button class="pill" id="browse">Stations</button>
 </header>
 
@@ -92,7 +105,7 @@
   <canvas id="dial" aria-label="Station dial"></canvas>
   <div id="keys">
     <kbd>space</kbd> play/stop · <kbd>←→</kbd> or scroll tune · <kbd>↑↓</kbd> volume<br>
-    <kbd>1–5</kbd> preset · <kbd>s</kbd> stations
+    <kbd>1–5</kbd> preset · <kbd>s</kbd> stations · <kbd>t</kbd> theme
   </div>
 </div>
 
@@ -148,8 +161,10 @@ import { NowPlaying } from "./nowplaying.ts";
   let current = byUrl.get(presets.includes(saved.last) ? saved.last : presets[0]);
   let volume = typeof saved.volume === "number" ? saved.volume : 0.8;
   let history = Array.isArray(saved.history) ? saved.history.slice(0, HISTORY) : [];
+  // Unset until one is picked: until then the theme follows the system's light or dark.
+  let theme = typeof saved.theme === "string" ? saved.theme : undefined;
   const persist = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history })); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history, theme })); } catch {}
   };
 
   // ===========================================================================
@@ -314,6 +329,19 @@ import { NowPlaying } from "./nowplaying.ts";
   const canvas = document.getElementById("dial");
   const g = canvas.getContext("2d");
   const FONT = getComputedStyle(document.body).fontFamily;
+
+  // The theme's colours as [r, g, b], read back from its CSS variables.
+  let pal;
+  function readPalette() {
+    const css = getComputedStyle(document.documentElement);
+    const rgb = (v) => css.getPropertyValue(v).trim().split(/[\s,]+/).map(Number);
+    const bg = css.getPropertyValue("--bg").trim();
+    pal = { bg: [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16)), ink: rgb("--ink"), accent: rgb("--accent") };
+  }
+  readPalette();
+  /** The ink (or accent) at alpha a, k of the way from the background to it. */
+  const ink = (a, k = 1, to = pal.ink) => `rgba(${pal.bg.map((b, i) => Math.round(b + (to[i] - b) * k))},${a})`;
+  const accent = (a, k = 1) => ink(a, k, pal.accent);
   let W = 0, S = 1, cx = 0, cy = 0;
 
   function resize() {
@@ -390,7 +418,7 @@ import { NowPlaying } from "./nowplaying.ts";
 
   function ring(r, a, w = 1.2) {
     g.beginPath(); g.arc(cx, cy, r * S, 0, Math.PI * 2);
-    g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = w; g.stroke();
+    g.strokeStyle = ink(a); g.lineWidth = w; g.stroke();
   }
 
   /** Text along an arc, centred on angle a, upright on the lower half, cut to maxArc radians. */
@@ -456,7 +484,7 @@ import { NowPlaying } from "./nowplaying.ts";
         const f = b / (perSector - 1);
         const a = a0 + (a1 - a0) * f;
         const edge = Math.abs(f - 0.5) * 2;             // 0 in the middle, 1 at the edges
-        const shade = 125 + Math.floor(115 * noise(b * 1.7 + i * 31));
+        const shade = 0.45 + 0.54 * noise(b * 1.7 + i * 31);
         let len, alpha;
         if (tuned && status === "playing") {
           const v = bands[Math.min(BANDS - 1, Math.floor(edge * BANDS))] * (0.82 + 0.18 * noise(t * 7 + b * 2.3));
@@ -474,12 +502,12 @@ import { NowPlaying } from "./nowplaying.ts";
           alpha = (i === hover ? 0.75 : 0.32) * (status === "error" && i === onDial ? 0.5 : 1);
         }
         const [x0, y0] = xy(a, R_BAR), [x1, y1] = xy(a, R_BAR + len);
-        g.strokeStyle = `rgba(${shade},${shade},${shade},${alpha})`;
+        g.strokeStyle = tuned && status !== "stopped" && status !== "error" ? accent(alpha, shade) : ink(alpha, shade);
         g.lineWidth = 4.4 * S; g.lineCap = "butt";
         g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
         // Hairline grain beyond each bar, as in the reference.
         const [x2, y2] = xy(a, R_BAR + len + 5 + 12 * noise(b * 0.9 + i * 5 + t * 0.4));
-        g.strokeStyle = `rgba(255,255,255,${tuned ? 0.1 : 0.05})`; g.lineWidth = 1;
+        g.strokeStyle = ink(tuned ? 0.1 : 0.05); g.lineWidth = 1;
         g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
       }
     }
@@ -488,13 +516,13 @@ import { NowPlaying } from "./nowplaying.ts";
     ring(R_OUT, 0.35); ring(R_IN, 0.35);
     if (presets.length > 1) for (let i = 0; i < n; i++) {
       const [x0, y0] = xy(start(i), R_IN), [x1, y1] = xy(start(i), R_OUT);
-      g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = 1;
+      g.strokeStyle = ink(0.18); g.lineWidth = 1;
       g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
     }
     if (onDial >= 0 && live()) {
       const a = start(onDial) - Math.PI / 2;
       g.beginPath(); g.arc(cx, cy, R_OUT * S, a + GAP, a + sp - GAP);
-      g.strokeStyle = status === "playing" ? "rgba(255,255,255,0.95)" : `rgba(255,255,255,${0.4 + 0.4 * Math.sin(t * 6)})`;
+      g.strokeStyle = accent(status === "playing" ? 0.95 : 0.4 + 0.4 * Math.sin(t * 6));
       g.lineWidth = 2.4; g.stroke();
     }
 
@@ -504,13 +532,13 @@ import { NowPlaying } from "./nowplaying.ts";
       const isCur = i === onDial;
       const dim = live() && !isCur && i !== hover;
       arcText(s.name, mid, (R_IN + R_OUT) / 2, `600 ${12 * Math.min(1, Math.sqrt(5 / n)) * S}px ${FONT}`,
-        `rgba(255,255,255,${dim ? 0.45 : i === hover || isCur ? 1 : 0.85})`, 0.3, sp - 0.22);
+        ink(dim ? 0.45 : i === hover || isCur ? 1 : 0.85), 0.3, sp - 0.22);
       arcText(countryName(s).toLowerCase(), mid, R_OUT + 6, `${8.5 * S}px ${FONT}`,
-        `rgba(150,150,150,${dim ? 0.45 : 0.9})`, 0.4, sp - 0.15);
+        ink(dim ? 0.45 : 0.9, 0.56), 0.4, sp - 0.15);
       if (isCur && status !== "stopped") {
         const tag = status === "playing" ? "ON AIR" : status === "loading" ? "TUNING" : "NO SIGNAL";
         const a = status === "loading" ? 0.5 + 0.5 * Math.sin(t * 6) : 1;
-        arcText(tag, mid, R_IN - 11, `${8 * S}px ${FONT}`, `rgba(175,175,175,${a})`, 1.8);
+        arcText(tag, mid, R_IN - 11, `${8 * S}px ${FONT}`, ink(a, 0.68), 1.8);
       }
     });
     g.restore();
@@ -520,21 +548,21 @@ import { NowPlaying } from "./nowplaying.ts";
     if (volAge < 1600) {
       const a = Math.min(1, (1600 - volAge) / 300);
       g.beginPath(); g.arc(cx, cy, R_IN * S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * volume);
-      g.strokeStyle = `rgba(255,255,255,${0.9 * a})`; g.lineWidth = 2.4; g.stroke();
+      g.strokeStyle = accent(0.9 * a); g.lineWidth = 2.4; g.stroke();
     }
 
     // --- centre: the hovered preset, else the station that's on ------------
     const maxW = R_IN * 1.6 * S;
-    const grey = "rgba(170,170,170,1)";
+    const grey = ink(1, 0.66);
     const preview = hover >= 0 && hover !== onDial;
     const s = preview ? byUrl.get(presets[hover]) : current;
     const [artist, song] = titles[s.url] ? splitTitle(titles[s.url]) : ["", ""];
     const top = volAge < 1600 ? `VOLUME ${Math.round(volume * 100)}` : countryName(s).toUpperCase();
     spaced(top, cy - 46 * S, `300 ${10 * S}px ${FONT}`, grey, 2, maxW);
-    spaced(s.name, cy - 16 * S, `200 ${22 * S}px ${FONT}`, "#f4f4f4", 0, maxW);
+    spaced(s.name, cy - 16 * S, `200 ${22 * S}px ${FONT}`, ink(1), 0, maxW);
     if (song) {
       spaced(artist.toUpperCase(), cy + 14 * S, `${8.5 * S}px ${FONT}`, grey, 1.4, maxW);
-      spaced(song, cy + 30 * S, `${11 * S}px ${FONT}`, "#e0e0e0", 0, maxW * 0.9);
+      spaced(song, cy + 30 * S, `${11 * S}px ${FONT}`, ink(1, 0.91), 0, maxW * 0.9);
     } else if (np.isKnown(s.url)) {
       spaced("NO SONG TITLE", cy + 18 * S, `${8.5 * S}px ${FONT}`, grey, 1.4, maxW);
     } else if (!preview && status !== "stopped" && status !== "error") {
@@ -546,7 +574,7 @@ import { NowPlaying } from "./nowplaying.ts";
       : status === "stopped" ? "SPACE TO PLAY"
       : status === "error" ? "NO SIGNAL"
       : status === "loading" ? "TUNING" : "ON AIR";
-    spaced(foot, cy + 56 * S, `${7.5 * S}px ${FONT}`, "rgba(120,120,120,1)", 2);
+    spaced(foot, cy + 56 * S, `${7.5 * S}px ${FONT}`, ink(1, 0.42), 2);
 
     requestAnimationFrame(frame);
   }
@@ -610,8 +638,31 @@ import { NowPlaying } from "./nowplaying.ts";
     else if (e.key === "ArrowUp") { e.preventDefault(); setVolume(volume + 0.05); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
     else if (e.key === "s" || e.key === "/") { e.preventDefault(); openDrawer(true); }
+    else if (e.key === "t") nextTheme();
     else if (/^[1-5]$/.test(e.key)) play(byUrl.get(presets[+e.key - 1]), true);
   });
+
+  // ===========================================================================
+  // Themes — the colours live in the CSS; the dial reads them back on a change.
+  // ===========================================================================
+  const THEMES = { graphite: "Graphite", paper: "Paper", amber: "Amber", phosphor: "Phosphor", midnight: "Midnight" };
+  const themeButton = document.getElementById("theme");
+  const light = matchMedia("(prefers-color-scheme: light)");
+  function applyTheme() {
+    const name = theme in THEMES ? theme : light.matches ? "paper" : "graphite";
+    document.documentElement.dataset.theme = name;
+    themeButton.textContent = THEMES[name];
+    readPalette();
+  }
+  function nextTheme() {
+    const names = Object.keys(THEMES);
+    theme = names[(names.indexOf(document.documentElement.dataset.theme) + 1) % names.length];
+    applyTheme();
+    persist();
+  }
+  themeButton.onclick = nextTheme;
+  light.addEventListener("change", applyTheme);
+  applyTheme();
 
   // ===========================================================================
   // Station list, history, media session
