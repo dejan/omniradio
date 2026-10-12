@@ -47,6 +47,9 @@
 
   #keys { position: absolute; left: 18px; bottom: 8px; font: 11px/1.7 var(--mono); color: var(--faint); user-select: none; }
   #keys kbd { font: inherit; color: var(--muted); }
+  /* Touch screens get the gestures instead of the keys. */
+  #keys .touch { display: none; }
+  @media (hover: none) { #keys .desk { display: none; } #keys .touch { display: inline; } }
 
   /* Bottom panel: recently played, stations and themes side by side; one at a time on narrow screens. */
   #panel { display: grid; grid-template-columns: 50fr 35fr 15fr; height: clamp(133px, 22.4vh, 224px); border-top: 1px solid var(--line); overflow: hidden; transition: height .3s ease, border-color .3s ease; }
@@ -128,7 +131,8 @@
 <div id="stage">
   <canvas id="dial" aria-label="Station dial"></canvas>
   <div id="keys">
-    <kbd>space</kbd> play/stop · <kbd>←→</kbd> or scroll tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>p</kbd> panel<span id="ring-key" hidden> · <kbd>w</kbd> full ring</span>
+    <span class="desk"><kbd>space</kbd> play/stop · <kbd>←→</kbd> or scroll tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>p</kbd> panel<span id="ring-key" hidden> · <kbd>w</kbd> full ring</span></span>
+    <span class="touch">tap <kbd>centre</kbd> play/stop · tap a <kbd>station</kbd> tune</span>
   </div>
 </div>
 
@@ -297,6 +301,7 @@ import { NowPlaying } from "./nowplaying.ts";
   }
 
   const ringKey = document.getElementById("ring-key");
+  const touch = matchMedia("(hover: none)");   // no keyboard to speak of
   // The full ring only shows while playing, so its key is offered only then.
   const radio = new Radio(() => { markCurrent(); updateMediaSession(); watchTitles(); ringKey.hidden = !live(); });
   window.omni = { radio };   // for poking at it from the console
@@ -662,7 +667,7 @@ import { NowPlaying } from "./nowplaying.ts";
       spaced(note, cy + 18 * S, `${8.5 * S}px ${FONT}`, grey, 1.4, maxW);
     }
     const foot = preview ? "CLICK TO TUNE"
-      : status === "stopped" ? "SPACE TO PLAY"
+      : status === "stopped" ? (touch.matches ? "TAP TO PLAY" : "SPACE TO PLAY")
       : status === "error" ? "NO SIGNAL"
       : status === "loading" ? "TUNING" : "ON AIR";
     spaced(foot, cy + 56 * S, `${7.5 * S}px ${FONT}`, ink(1, 0.42), 2);
