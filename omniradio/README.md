@@ -38,8 +38,9 @@ way out), so any static host works once that file is built to JS.
   at the bottom right. Until one is picked it's Prism. Each theme is a few CSS variables (`--bg`, `--panel`, `--ink`,
   `--accent`); the dial reads them back and mixes its greys from them, and the station
   that's on is drawn in the accent.
-- **Keys**: space play/stop, ←/→ or scroll to tune, ↑/↓ volume, 1–5 presets, w spreads the spectrum of what's on around the
-  whole dial (lows at its preset, highs opposite) instead of only across its preset.
+- **Keys**: space play/stop, ←/→ or scroll to tune, ↑/↓ volume, 1–5 presets, p panel, s (shift-s back) steps through the
+  spectrum's looks: Bars, Bars ring, Dots and Dots ring. The rings spread the spectrum of what's on around the whole dial (lows at its preset, highs
+  opposite) instead of only across its preset.
 - **App**: it's a PWA, so it can be installed from the browser (Add to Home Screen on iOS).
   `manifest.webmanifest` and the icons in `icons/` describe it, and `sw.js` caches the page,
   catalog and icons so the app opens offline (the streams still need a connection); it fetches

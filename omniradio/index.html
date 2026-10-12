@@ -137,7 +137,7 @@
 <div id="stage">
   <canvas id="dial" aria-label="Station dial"></canvas>
   <div id="keys">
-    <span class="desk"><kbd>space</kbd> <span class="play-label">play</span> · <kbd>←→</kbd> tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>p</kbd> panel<span id="ring-key" hidden> · <kbd>r</kbd> ring</span></span>
+    <span class="desk"><kbd>space</kbd> <span class="play-label">play</span> · <kbd>←→</kbd> tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>p</kbd> panel<span> · <kbd>s</kbd> spectrum</span></span>
     <span class="touch">tap <kbd>centre</kbd> <span class="play-label">play</span> · tap a <kbd>station</kbd> tune</span>
   </div>
 </div>
@@ -206,11 +206,19 @@ import { NowPlaying } from "./nowplaying.ts";
   let history = Array.isArray(saved.history) ? saved.history.slice(0, HISTORY) : [];
   // Unset until one is picked: until then it's Prism.
   let theme = typeof saved.theme === "string" ? saved.theme : undefined;
-  // The spectrum of what's on, on its preset or spread around the whole dial.
-  let full = saved.full === true;
+  // How the spectrum is drawn: s steps through these. "full" spreads the spectrum of what's
+  // on around the whole dial (lows at its preset, highs opposite) instead of only across its preset.
+  const EFFECTS = [
+    { name: "Bars", style: "bars" },
+    { name: "Bars ring", style: "bars", full: true },
+    { name: "Dots", style: "dots" },
+    { name: "Dots ring", style: "dots", full: true },
+  ];
+  let effect = Math.max(0, EFFECTS.findIndex((e) => e.name === saved.effect));
+  if ((saved.effect === undefined && saved.full === true) || saved.effect === "Ring") effect = 1;   // from when a key only toggled the ring
   let collapsed = saved.collapsed === true;
   const persist = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history, theme, full, collapsed })); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history, theme, effect: EFFECTS[effect].name, collapsed })); } catch {}
   };
 
   // ===========================================================================
@@ -306,14 +314,11 @@ import { NowPlaying } from "./nowplaying.ts";
     set(s) { this.status = s; this.onChange(); }
   }
 
-  const ringKey = document.getElementById("ring-key");
   const playLabels = document.querySelectorAll(".play-label");
   const touch = matchMedia("(hover: none)");   // no keyboard to speak of
-  // The full ring only shows while playing, so its key is offered only then;
-  // the play/stop hint names what space (or a tap) would do next.
+  // The play/stop hint names what space (or a tap) would do next.
   const radio = new Radio(() => {
     markCurrent(); updateMediaSession(); watchTitles();
-    ringKey.hidden = !live();
     for (const l of playLabels) l.textContent = live() ? "stop" : "play";
   });
   window.omni = { radio };   // for poking at it from the console
@@ -558,18 +563,35 @@ import { NowPlaying } from "./nowplaying.ts";
     g.translate(cx, cy); g.rotate(rot); g.translate(-cx, -cy);
 
     // --- bars ------------------------------------------------------------
-    /** One bar of length len at angle a, with the hairline grain beyond it. */
+    const style = EFFECTS[effect].style;
+    /** One bar of length len at angle a, drawn in the effect's style, with the hairline grain beyond it. */
     const bar = (a, len, color, grain, seed) => {
-      const [x0, y0] = xy(a, R_BAR), [x1, y1] = xy(a, R_BAR + len);
-      g.strokeStyle = color; g.lineWidth = 4.4 * S; g.lineCap = "butt";
-      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-      // Hairline grain beyond each bar, as in the reference.
-      const [x2, y2] = xy(a, R_BAR + len + 5 + 12 * noise(seed + t * 0.4));
-      g.strokeStyle = ink(grain); g.lineWidth = 1;
-      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      const far = R_BAR + len + 5 + 12 * noise(seed + t * 0.4);
+      /** The hairline grain from radius r0 out. */
+      const hair = (r0) => {
+        const [x1, y1] = xy(a, r0), [x2, y2] = xy(a, far);
+        g.strokeStyle = ink(grain); g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+      };
+      g.strokeStyle = g.fillStyle = color;
+      if (style === "dots") {
+        // An LED column: one dot every few pixels up to the bar's length.
+        g.beginPath();
+        for (let d = 1.5; d <= Math.max(1.5, len); d += 6) {
+          const [x, y] = xy(a, R_BAR + d);
+          g.moveTo(x + 1.8 * S, y); g.arc(x, y, 1.8 * S, 0, Math.PI * 2);
+        }
+        g.fill();
+        hair(R_BAR + len + 3);
+      } else {
+        const [x0, y0] = xy(a, R_BAR), [x1, y1] = xy(a, R_BAR + len);
+        g.lineWidth = 4.4 * S; g.lineCap = "butt";
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+        hair(R_BAR + len);
+      }
     };
     const perSector = Math.round(BARS_PER_RING / n);
-    if (full && (isLive || fading)) {
+    if (EFFECTS[effect].full && (isLive || fading)) {
       // One fan around the whole dial: lows at the preset that's on, highs opposite it.
       const mid = onDial < 0 ? 0 : start(onDial) + sp / 2;
       for (let b = 0; b < BARS_PER_RING; b++) {
@@ -771,7 +793,11 @@ import { NowPlaying } from "./nowplaying.ts";
     else if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowUp") { e.preventDefault(); setVolume(volume + 0.05); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
-    else if (e.key === "r") { full = !full; persist(); }
+    else if (e.key === "s" || e.key === "S") {
+      effect = (effect + (e.shiftKey ? EFFECTS.length - 1 : 1)) % EFFECTS.length;   // shift-s steps back
+      toast(`Spectrum: ${EFFECTS[effect].name}`);
+      persist();
+    }
     else if (e.key === "p") { panel.classList.toggle("collapsed", collapsed = !collapsed); persist(); }
     // 1–5 name places on the dial, clockwise from the top, whichever preset has turned there.
     else if (/^[1-5]$/.test(e.key)) { const n = sectors(); pick(((+e.key - 1 - Math.round(rotTo / span())) % n + n) % n); }
