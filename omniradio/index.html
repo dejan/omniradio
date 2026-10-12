@@ -26,7 +26,6 @@
      its value is the lightness of those colours. --vivid pulls the faded bars that far towards full colour. */
   [data-theme="prism"]    { --bg: #15111f; --panel: #1c1729; --ink: 244 238 255; --accent: 255 92 170;  --rainbow: 0.64; color-scheme: dark; }
   [data-theme="spectrum"] { --bg: #ffffff; --panel: #f6f6f8; --ink: 30 26 40;    --accent: 235 20 120;  --rainbow: 0.48; --vivid: 0.55; color-scheme: light; }
-  [data-theme="prism"] #list img, [data-theme="spectrum"] #list img { filter: none; }
   :root {
     --fg: rgb(var(--ink));
     --muted: color-mix(in srgb, var(--fg) 58%, var(--bg));
@@ -55,9 +54,32 @@
   #keys { position: absolute; left: 18px; bottom: 8px; font: 11px/1.7 var(--mono); color: var(--faint); user-select: none; }
   #keys kbd { font: inherit; color: var(--muted); }
 
-  #history { padding: 8px 18px 16px; border-top: 1px solid var(--line); }
-  #history h2 { margin: 0 0 6px; font: 600 10px var(--sans); letter-spacing: .18em; color: var(--faint); }
-  #history ol { list-style: none; margin: 0; padding: 0; font: 12px/1.75 var(--mono); height: calc(5 * 1.75em); }   /* room for five songs, empty or not */
+  /* Bottom panel: stations on the left, recently played on the right; one at a time on narrow screens. */
+  #panel { display: grid; grid-template-columns: 1fr 1fr; height: clamp(133px, 22.4vh, 224px); border-top: 1px solid var(--line); }
+  #panel > section { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 8px 18px 10px; }
+  #panel > section + section { border-left: 1px solid var(--line); }
+  #panel .head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; min-height: 26px; }
+  #panel h2 { margin: 0; font: 600 10px var(--sans); letter-spacing: .18em; color: var(--faint); white-space: nowrap; }
+  #panel .tab { display: none; background: none; border: 0; padding: 0; cursor: pointer; }
+  #panel .tab h2 { color: var(--faint); }
+  #panel .tab:hover h2 { color: var(--muted); }
+  #panel .tab.on h2 { color: var(--fg); }
+
+  /* Search stays folded into an icon until it's wanted. */
+  #find {
+    margin-left: auto; display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+    background: none; border: 0; border-radius: 6px; color: var(--faint); cursor: pointer;
+  }
+  #find:hover { color: var(--fg); }
+  #stations input { display: none; }
+  #stations.searching #find { display: none; }
+  #stations.searching input {
+    display: block; flex: 1; min-width: 0; background: rgb(var(--ink) / 0.05); border: 1px solid var(--line); border-radius: 8px;
+    color: var(--fg); padding: 4px 10px; font: 12px var(--sans); outline: none;
+  }
+  #stations input:focus { border-color: rgb(var(--ink) / 0.3); }
+
+  #history ol { list-style: none; margin: 0; padding: 0; font: 12px/1.75 var(--mono); overflow: hidden; }
   #history li { display: flex; gap: 12px; color: var(--muted); white-space: nowrap; }
   #history li:first-child { color: var(--fg); }
   #history .t { color: var(--faint); }
@@ -68,29 +90,27 @@
   #history li:hover a { visibility: visible; }
   #history li.empty { color: var(--faint); }
 
-  /* Station browser */
-  #drawer {
-    position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); background: var(--panel);
-    border-left: 1px solid var(--line); transform: translateX(100%); transition: transform .22s ease;
-    display: flex; flex-direction: column; z-index: 5;
+  @media (max-width: 720px) {
+    #panel { grid-template-columns: 1fr; }
+    #panel > section + section { border-left: 0; }
+    #panel[data-show="stations"] #history, #panel[data-show="history"] #stations { display: none; }
+    #panel .tab { display: block; }
+    #panel .head > h2 { display: none; }
+    #history a { display: none; }   /* hover-only, so out of reach by touch, and they squeeze the titles */
   }
-  #drawer.open { transform: none; box-shadow: -20px 0 60px rgba(0,0,0,.4); }
-  #drawer .top { display: flex; gap: 8px; padding: 14px; border-bottom: 1px solid var(--line); }
-  #drawer input {
-    flex: 1; background: rgb(var(--ink) / 0.05); border: 1px solid var(--line); border-radius: 8px;
-    color: var(--fg); padding: 7px 10px; font: 13px var(--sans); outline: none;
-  }
-  #drawer input:focus { border-color: rgb(var(--ink) / 0.3); }
-  #drawer .hint { padding: 8px 14px 4px; font-size: 11px; color: var(--faint); }
-  #list { list-style: none; margin: 0; padding: 4px 6px 20px; overflow-y: auto; flex: 1; }
-  #list li { display: flex; align-items: center; border-radius: 8px; }
-  #list li:hover { background: rgb(var(--ink) / 0.04); }
+
+  /* Styled like the recently played list: one line each, name then country. */
+  #list { list-style: none; margin: 0 -6px; padding: 0 0 6px; overflow-y: auto; flex: 1; min-height: 0; font: 12px/1.75 var(--mono); }
+  #list li { border-radius: 4px; }
   #list li.current { background: rgb(var(--ink) / 0.08); }
-  #list .play { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; background: none; border: 0; padding: 7px 8px; cursor: pointer; text-align: left; }
-  #list img, #list .ph { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: rgb(var(--ink) / 0.12); flex: none; filter: grayscale(1); }
-  #list .txt { min-width: 0; }
-  #list .name { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #list .sub { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #list .play {
+    display: flex; gap: 8px; width: 100%; background: none; border: 0; padding: 0 6px; font: inherit; color: var(--muted);
+    white-space: nowrap; cursor: pointer; text-align: left;
+  }
+  #list .play:hover, #list li.current .play { color: var(--fg); }
+  #list .name { overflow: hidden; text-overflow: ellipsis; }
+  #list .on { color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
+  #list li.empty { padding: 0 6px; color: var(--faint); }
   #toast {
     position: fixed; left: 50%; top: 16px; transform: translate(-50%, -8px); opacity: 0; transition: .2s;
     background: color-mix(in srgb, var(--fg) 15%, var(--bg)); color: var(--fg); font-size: 12px; padding: 6px 12px; border-radius: 999px; pointer-events: none; z-index: 9;
@@ -104,7 +124,6 @@
   <span class="brand">Omni Radio</span>
   <span class="spacer"></span>
   <button class="pill" id="theme" title="Theme (t)"></button>
-  <button class="pill" id="browse">Stations</button>
 </header>
 
 <div id="stage">
@@ -115,19 +134,29 @@
   </div>
 </div>
 
-<section id="history" aria-label="Recently played">
-  <h2>RECENTLY PLAYED</h2>
-  <ol id="played"></ol>
-</section>
-
-<aside id="drawer" aria-label="Stations">
-  <div class="top">
-    <input id="q" type="search" placeholder="Search stations or countries" autocomplete="off">
-    <button class="pill" id="close">Done</button>
-  </div>
-  <div class="hint">A station you pick takes the place of the preset that's on.</div>
-  <ul id="list"></ul>
-</aside>
+<div id="panel" data-show="history">
+  <section id="history" aria-label="Recently played">
+    <div class="head">
+      <h2>RECENTLY PLAYED</h2>
+      <button class="tab on" data-show="history"><h2>RECENTLY PLAYED</h2></button>
+      <button class="tab" data-show="stations"><h2>STATIONS</h2></button>
+    </div>
+    <ol id="played"></ol>
+  </section>
+  <section id="stations" aria-label="Stations">
+    <div class="head">
+      <h2>STATIONS</h2>
+      <button class="tab" data-show="history"><h2>RECENTLY PLAYED</h2></button>
+      <button class="tab on" data-show="stations"><h2>STATIONS</h2></button>
+      <button id="find" title="Search stations (s)" aria-label="Search stations">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+      </button>
+      <input id="q" type="search" placeholder="Search stations or countries" autocomplete="off"
+        title="A station you pick takes the place of the preset that's on.">
+    </div>
+    <ul id="list"></ul>
+  </section>
+</div>
 <div id="toast"></div>
 
 <script type="module">
@@ -268,7 +297,7 @@ import { NowPlaying } from "./nowplaying.ts";
     set(s) { this.status = s; this.onChange(); }
   }
 
-  const radio = new Radio(() => { renderList(); updateMediaSession(); watchTitles(); });
+  const radio = new Radio(() => { markCurrent(); updateMediaSession(); watchTitles(); });
   window.omni = { radio };   // for poking at it from the console
   const live = () => radio.status === "playing" || radio.status === "loading";
 
@@ -280,7 +309,7 @@ import { NowPlaying } from "./nowplaying.ts";
     persist();
     np.refresh(s.url);
     void radio.play(s.url);
-    renderList();
+    markCurrent();
   }
   const toggle = () => (live() ? radio.stop() : play(current));
 
@@ -682,25 +711,33 @@ import { NowPlaying } from "./nowplaying.ts";
     persist();
   }
 
-  const drawer = document.getElementById("drawer");
+  const panel = document.getElementById("panel");
   const q = document.getElementById("q");
-  const openDrawer = (open) => {
-    drawer.classList.toggle("open", open);
-    if (open) { renderList(); setTimeout(() => q.focus(), 50); } else q.blur();
-  };
-  document.getElementById("browse").onclick = () => openDrawer(!drawer.classList.contains("open"));
-  document.getElementById("close").onclick = () => openDrawer(false);
+  /** Narrow screens show one half of the panel at a time. */
+  const show = (which) => { panel.dataset.show = which; };
+  panel.addEventListener("click", (e) => { const t = e.target.closest(".tab"); if (t) show(t.dataset.show); });
   q.addEventListener("input", renderList);
+  const stationsBox = document.getElementById("stations");
+  /** Unfolds the search field, or folds it away again and clears what was typed. */
+  function searching(on) {
+    stationsBox.classList.toggle("searching", on);
+    if (on) { show("stations"); q.focus(); return; }
+    q.blur();
+    if (q.value) { q.value = ""; renderList(); }
+  }
+  document.getElementById("find").onclick = () => searching(true);
+  // Leaving an empty field folds it away; one with a search in it stays.
+  q.addEventListener("blur", () => { if (!q.value) stationsBox.classList.remove("searching"); });
 
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") return openDrawer(false);
+    if (e.key === "Escape") return searching(false);
     if (e.target === q || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === " ") { e.preventDefault(); toggle(); }
     else if (e.key === "ArrowRight") step(1);
     else if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowUp") { e.preventDefault(); setVolume(volume + 0.05); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
-    else if (e.key === "s" || e.key === "/") { e.preventDefault(); openDrawer(true); }
+    else if (e.key === "s" || e.key === "/") { e.preventDefault(); searching(true); }
     else if (e.key === "t") nextTheme();
     else if (e.key === "w") { full = !full; persist(); }
     // 1–5 name places on the dial, clockwise from the top, whichever preset has turned there.
@@ -734,19 +771,21 @@ import { NowPlaying } from "./nowplaying.ts";
   const list = document.getElementById("list");
 
   function renderList() {
-    if (!drawer.classList.contains("open")) return;
     const words = fold(q.value).split(/\s+/).filter(Boolean);
     const shown = stations.filter((s) => {
       const hay = fold(`${s.name} ${countryName(s)} ${s.country}`);
       return words.every((w) => hay.includes(w));
     });
     list.innerHTML = shown.map((s) => {
-      const img = s.logo ? `<img src="${esc(s.logo)}" alt="" loading="lazy" onerror="this.className='ph';this.removeAttribute('src')">` : `<span class="ph"></span>`;
       return `<li class="${s === current ? "current" : ""}" data-url="${esc(s.url)}">
-        <button class="play">${img}<span class="txt"><span class="name">${esc(s.name)}</span>
-        <span class="sub">${esc(countryName(s))}</span></span></button></li>`;
-    }).join("") || `<li style="padding:24px;color:var(--faint)">No stations match.</li>`;
+        <button class="play"><span class="name">${esc(s.name)}</span><span class="on">· ${esc(countryName(s))}</span></button></li>`;
+    }).join("") || `<li class="empty">No stations match.</li>`;
   }
+  /** Highlights the station that's on without redrawing the list (and losing its scroll). */
+  function markCurrent() {
+    for (const li of list.children) li.classList.toggle("current", li.dataset.url === current.url);
+  }
+  renderList();
   list.addEventListener("click", (e) => {
     const li = e.target.closest("li[data-url]"); if (!li) return;
     choose(byUrl.get(li.dataset.url));
