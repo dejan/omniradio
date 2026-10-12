@@ -72,14 +72,14 @@
 
   /* Search stays folded into an icon until it's wanted. */
   #find {
-    margin-left: auto; display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+    margin: 0 -9px 0 auto; display: grid;   /* glyph a touch past the section's right edge */ place-items: center; width: 26px; height: 26px; padding: 0;
     background: none; border: 0; border-radius: 6px; color: var(--faint); cursor: pointer;
   }
   #find:hover { color: var(--fg); }
   #stations input { display: none; }
   #stations.searching #find { display: none; }
   #stations.searching input {
-    display: block; flex: 1; min-width: 0; background: rgb(var(--ink) / 0.05); border: 1px solid var(--line); border-radius: 8px;
+    display: block; flex: 1; min-width: 0; margin-right: -6px; background: rgb(var(--ink) / 0.05); border: 1px solid var(--line); border-radius: 8px;
     color: var(--fg); padding: 4px 10px; font: 12px var(--sans); outline: none;
   }
   #stations input:focus { border-color: rgb(var(--ink) / 0.3); }
