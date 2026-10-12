@@ -268,6 +268,7 @@ import { NowPlaying } from "./nowplaying.ts";
     const from = presets.indexOf(current.url), to = presets.indexOf(s.url);
     if (turn && from >= 0 && to >= 0) bringRound(from, to);
     current = s;
+    hover = -1;   // show what's now on, not a preview, until the pointer moves again
     persist();
     np.refresh(s.url);
     void radio.play(s.url);
@@ -294,7 +295,6 @@ import { NowPlaying } from "./nowplaying.ts";
       presets[on] = s.url;
       toast(other >= 0 ? `${s.name} and ${current.name} swapped presets` : `${s.name} is on preset ${on + 1}`);
     }
-    hover = -1;
     play(s);
   }
 
@@ -362,7 +362,7 @@ import { NowPlaying } from "./nowplaying.ts";
 
   const sectors = () => Math.max(1, presets.length);
   const span = () => (Math.PI * 2) / sectors();
-  const start = (i) => i * span() + 0.05;
+  const start = (i) => (i - 0.5) * span();   // sector 0 centred at the top
   const xy = (a, r) => [cx + Math.sin(a) * r * S, cy - Math.cos(a) * r * S];
 
   const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
@@ -370,8 +370,8 @@ import { NowPlaying } from "./nowplaying.ts";
 
   let hover = -1;       // preset under the pointer
 
-  // Tuning from the keyboard or the wheel turns the dial, the shortest way round, until
-  // the new preset sits where the one that was on did. Clicking one leaves the dial be.
+  // Stepping with the arrows or the wheel turns the dial, the shortest way round, until
+  // the new preset sits where the one that was on did. Picking one (click or 1–5) leaves the dial be.
   let rot = 0, rotV = 0, rotTo = 0, rotAt = 0;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   function bringRound(from, to) {
@@ -601,10 +601,12 @@ import { NowPlaying } from "./nowplaying.ts";
   canvas.addEventListener("click", (e) => {
     const s = sectorAt(e);
     if (s === "centre") return toggle();
-    if (s < 0) return;
-    const st = byUrl.get(presets[s]);
-    if (st === current && live()) radio.stop(); else play(st);
+    if (s >= 0) pick(s);
   });
+  function pick(i) {
+    const st = byUrl.get(presets[i]);
+    if (st === current && live()) radio.stop(); else play(st);
+  }
   let wheel = 0;
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
@@ -639,7 +641,8 @@ import { NowPlaying } from "./nowplaying.ts";
     else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
     else if (e.key === "s" || e.key === "/") { e.preventDefault(); openDrawer(true); }
     else if (e.key === "t") nextTheme();
-    else if (/^[1-5]$/.test(e.key)) play(byUrl.get(presets[+e.key - 1]), true);
+    // 1–5 name places on the dial, clockwise from the top, whichever preset has turned there.
+    else if (/^[1-5]$/.test(e.key)) { const n = sectors(); pick(((+e.key - 1 - Math.round(rotTo / span())) % n + n) % n); }
   });
 
   // ===========================================================================
