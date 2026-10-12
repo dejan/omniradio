@@ -128,7 +128,7 @@
 <div id="stage">
   <canvas id="dial" aria-label="Station dial"></canvas>
   <div id="keys">
-    <kbd>space</kbd> play/stop · <kbd>←→</kbd> or scroll tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>w</kbd> full ring · <kbd>p</kbd> panel
+    <kbd>space</kbd> play/stop · <kbd>←→</kbd> or scroll tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>p</kbd> panel<span id="ring-key" hidden> · <kbd>w</kbd> full ring</span>
   </div>
 </div>
 
@@ -296,7 +296,9 @@ import { NowPlaying } from "./nowplaying.ts";
     set(s) { this.status = s; this.onChange(); }
   }
 
-  const radio = new Radio(() => { markCurrent(); updateMediaSession(); watchTitles(); });
+  const ringKey = document.getElementById("ring-key");
+  // The full ring only shows while playing, so its key is offered only then.
+  const radio = new Radio(() => { markCurrent(); updateMediaSession(); watchTitles(); ringKey.hidden = !live(); });
   window.omni = { radio };   // for poking at it from the console
   const live = () => radio.status === "playing" || radio.status === "loading";
 
