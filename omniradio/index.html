@@ -22,6 +22,10 @@
   [data-theme="amber"]    { --bg: #15100a; --panel: #1d160e; --ink: 255 204 140; --accent: 255 150 50;  color-scheme: dark; }
   [data-theme="phosphor"] { --bg: #08110b; --panel: #0e1912; --ink: 160 245 180; --accent: 90 255 140;  color-scheme: dark; }
   [data-theme="midnight"] { --bg: #0f1522; --panel: #151c2b; --ink: 214 224 245; --accent: 110 168 255; color-scheme: dark; }
+  /* --rainbow paints the dial's bars by their angle round it, so each preset gets its own colour. */
+  [data-theme="prism"]    { --bg: #15111f; --panel: #1c1729; --ink: 244 238 255; --accent: 255 92 170;  --rainbow: 1; color-scheme: dark; }
+  [data-theme="prism"] .brand { background: linear-gradient(90deg, #ff5caa, #ffb03b, #5cf08c, #4cc3ff, #a77bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  [data-theme="prism"] #list img { filter: none; }
   :root {
     --fg: rgb(var(--ink));
     --muted: color-mix(in srgb, var(--fg) 58%, var(--bg));
@@ -339,12 +343,19 @@ import { NowPlaying } from "./nowplaying.ts";
     const css = getComputedStyle(document.documentElement);
     const rgb = (v) => css.getPropertyValue(v).trim().split(/[\s,]+/).map(Number);
     const bg = css.getPropertyValue("--bg").trim();
-    pal = { bg: [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16)), ink: rgb("--ink"), accent: rgb("--accent") };
+    pal = { bg: [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16)), ink: rgb("--ink"), accent: rgb("--accent"),
+      rainbow: css.getPropertyValue("--rainbow").trim() === "1" };
   }
   readPalette();
   /** The ink (or accent) at alpha a, k of the way from the background to it. */
   const ink = (a, k = 1, to = pal.ink) => `rgba(${pal.bg.map((b, i) => Math.round(b + (to[i] - b) * k))},${a})`;
-  const accent = (a, k = 1) => ink(a, k, pal.accent);
+  /** The colour at angle `at` round the dial as [r, g, b]: a hue in a rainbow theme, else the ink (or accent). */
+  function tint(at, base = pal.ink) {
+    if (!pal.rainbow || at === undefined) return base;
+    const h = ((at * 180) / Math.PI + 320) / 30, sat = 0.9, l = 0.64, m = sat * Math.min(l, 1 - l);
+    return [0, 8, 4].map((n) => { const k = (n + h) % 12; return Math.round(255 * (l - m * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); });
+  }
+  const accent = (a, k = 1, at) => ink(a, k, tint(at, pal.accent));
   let W = 0, S = 1, cx = 0, cy = 0;
 
   function resize() {
@@ -504,7 +515,7 @@ import { NowPlaying } from "./nowplaying.ts";
           const sweep = Math.exp(-Math.pow(((t * 1.3) % 1.4 - 0.2 - edge) * 7, 2));
           len = 4 + 18 * sweep + 3 * noise(t * 20 + b);
         }
-        bar(mid + u * Math.PI * 2, len, accent(status === "playing" ? 1 : 0.9, shade), 0.1, b * 0.9);
+        bar(mid + u * Math.PI * 2, len, accent(status === "playing" ? 1 : 0.9, shade, mid + u * Math.PI * 2), 0.1, b * 0.9);
       }
     } else for (let i = 0; i < n; i++) {
       const a0 = start(i) + GAP, a1 = start(i) + sp - GAP;
@@ -531,7 +542,7 @@ import { NowPlaying } from "./nowplaying.ts";
           len = 3 + (5 + 9 * on) * noise(t * 0.6 + b * 0.53 + i * 9) * (1 - edge * 0.4);
           alpha = (i === hover ? 0.75 : 0.32) * (status === "error" && i === onDial ? 0.5 : 1);
         }
-        bar(a, len, tuned && status !== "stopped" && status !== "error" ? accent(alpha, shade) : ink(alpha, shade),
+        bar(a, len, tuned && status !== "stopped" && status !== "error" ? accent(alpha, shade, a) : ink(alpha, shade, tint(a)),
           tuned ? 0.1 : 0.05, b * 0.9 + i * 5);
       }
     }
@@ -546,7 +557,7 @@ import { NowPlaying } from "./nowplaying.ts";
     if (onDial >= 0 && live()) {
       const a = start(onDial) - Math.PI / 2;
       g.beginPath(); g.arc(cx, cy, R_OUT * S, a + GAP, a + sp - GAP);
-      g.strokeStyle = accent(status === "playing" ? 0.95 : 0.4 + 0.4 * Math.sin(t * 6));
+      g.strokeStyle = accent(status === "playing" ? 0.95 : 0.4 + 0.4 * Math.sin(t * 6), 1, start(onDial) + sp / 2);
       g.lineWidth = 2.4; g.stroke();
     }
 
@@ -572,7 +583,7 @@ import { NowPlaying } from "./nowplaying.ts";
     if (volAge < 1600) {
       const a = Math.min(1, (1600 - volAge) / 300);
       g.beginPath(); g.arc(cx, cy, R_IN * S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * volume);
-      g.strokeStyle = accent(0.9 * a); g.lineWidth = 2.4; g.stroke();
+      g.strokeStyle = accent(0.9 * a, 1, Math.PI * 2 * volume); g.lineWidth = 2.4; g.stroke();
     }
 
     // --- centre: the hovered preset, else the station that's on ------------
@@ -673,7 +684,7 @@ import { NowPlaying } from "./nowplaying.ts";
   // ===========================================================================
   // Themes — the colours live in the CSS; the dial reads them back on a change.
   // ===========================================================================
-  const THEMES = { graphite: "Graphite", paper: "Paper", amber: "Amber", phosphor: "Phosphor", midnight: "Midnight" };
+  const THEMES = { graphite: "Graphite", paper: "Paper", amber: "Amber", phosphor: "Phosphor", midnight: "Midnight", prism: "Prism" };
   const themeButton = document.getElementById("theme");
   const light = matchMedia("(prefers-color-scheme: light)");
   function applyTheme() {
