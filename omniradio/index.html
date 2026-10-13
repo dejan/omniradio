@@ -110,6 +110,15 @@
   /* Touch screens get the gestures instead of the keys. */
   #keys .touch { display: none; }
   @media (hover: none) { #keys .desk { display: none; } #keys .touch { display: inline; } }
+  /* Folds the panel away and back; the chevron points the way the panel will go. */
+  #fold {
+    position: absolute; right: 9px; bottom: 4px; display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
+    background: none; border: 0; border-radius: 6px; color: var(--faint); cursor: pointer;
+  }
+  #fold:hover { color: var(--fg); }
+  #fold svg { transition: transform .3s ease; }
+  #fold[aria-expanded="false"] svg { transform: rotate(180deg); }
+  @media (prefers-reduced-motion: reduce) { #fold svg { transition: none; } }
 
   /* Bottom panel: recently played and stations side by side; one at a time on narrow screens. */
   #panel { display: grid; grid-template-columns: 1fr 1fr; height: clamp(133px, 22.4vh, 224px); border-top: 1px solid var(--line); overflow: hidden; transition: height .3s ease, border-color .3s ease; }
@@ -191,6 +200,9 @@
     <span class="desk"><kbd>space</kbd> <span class="play-label">play</span> · <kbd>←→</kbd> tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>p</kbd> panel</span>
     <span class="touch">tap <kbd>centre</kbd> <span class="play-label">play</span> · tap a <kbd>station</kbd> or swipe ←→ tune</span>
   </div>
+  <button id="fold" aria-controls="panel" aria-expanded="true" title="Hide panel (p)" aria-label="Hide panel">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>
+  </button>
 </div>
 
 <div id="panel" data-show="history">
@@ -859,7 +871,18 @@ import { NowPlaying } from "./nowplaying.ts";
   }
 
   const panel = document.getElementById("panel");
-  panel.classList.toggle("collapsed", collapsed);
+  const foldBtn = document.getElementById("fold");
+  /** Shows or hides the panel and keeps the fold button saying which. */
+  function setCollapsed(on) {
+    collapsed = on;
+    panel.classList.toggle("collapsed", on);
+    const label = on ? "Show panel" : "Hide panel";
+    foldBtn.setAttribute("aria-expanded", String(!on));
+    foldBtn.setAttribute("aria-label", label);
+    foldBtn.title = `${label} (p)`;
+  }
+  setCollapsed(collapsed);
+  foldBtn.onclick = () => { setCollapsed(!collapsed); persist(); };
   const q = document.getElementById("q");
   /** Narrow screens show one half of the panel at a time. */
   const show = (which) => { panel.dataset.show = which; };
@@ -890,7 +913,7 @@ import { NowPlaying } from "./nowplaying.ts";
     else if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowUp") { e.preventDefault(); setVolume(volume + 0.05); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
-    else if (e.key === "p") { panel.classList.toggle("collapsed", collapsed = !collapsed); persist(); }
+    else if (e.key === "p") { setCollapsed(!collapsed); persist(); }
     // 1–5 pick the preset with that number, wherever the dial has turned it.
     else if (/^[1-5]$/.test(e.key) && +e.key <= presets.length) pick(+e.key - 1);
   });
