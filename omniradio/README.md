@@ -43,6 +43,9 @@ way out), so any static host works once that file is built to JS.
   `manifest.webmanifest` and the icons in `icons/` describe it, and `sw.js` caches the page,
   catalog and icons so the app opens offline (the streams still need a connection); it fetches
   from the network first, so changes show up on the next load. The title bar follows the theme.
+- **Social card**: links to the site unfurl with `og.png` (Open Graph and Twitter tags in
+  `index.html`). The image is drawn by `social/card.html`, the dial in Prism beside the name;
+  `bun run card` renders it again with headless Chrome after a change.
 
 ## Deploy
 

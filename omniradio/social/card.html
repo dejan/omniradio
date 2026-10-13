@@ -1,0 +1,114 @@
+<!doctype html>
+<!-- The social card (og.png): the dial in the Prism theme beside the name.
+     `bun run card` renders it to omniradio/og.png at 1200×630. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Omni Radio card</title>
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: #15111f; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="card" width="1200" height="630"></canvas>
+<script>
+  const W = 1200, H = 630;
+  const canvas = document.getElementById("card");
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + "px"; canvas.style.height = H + "px";
+  const g = canvas.getContext("2d");
+  g.scale(dpr, dpr);
+  const FONT = `-apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif`;
+
+  // Prism, as in index.html.
+  const BG = [0x15, 0x11, 0x1f], INK = [244, 238, 255], RAINBOW = 0.64;
+  const ink = (a, k = 1, to = INK) => `rgba(${BG.map((b, i) => Math.round(b + (to[i] - b) * k))},${a})`;
+  function tint(at, sat = 0.9) {
+    const h = ((at * 180) / Math.PI + 320) / 30, l = RAINBOW, m = sat * Math.min(l, 1 - l);
+    return [0, 8, 4].map((n) => { const k = (n + h) % 12; return Math.round(255 * (l - m * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); });
+  }
+  const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+  const noise = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
+
+  g.fillStyle = `rgb(${BG})`; g.fillRect(0, 0, W, H);
+
+  // --- the dial, on the right ---------------------------------------------
+  // Authored for a 440px dial, like the page's.
+  const S = 1.3, cx = 870, cy = H / 2;
+  const R_IN = 108, R_OUT = 140, R_BAR = 146, BAR_MAX = 46, BARS = 170;
+  const names = ["Radio Paradise", "SomaFM Groove Salad", "Jazz24", "FM4", "KINK"];
+  const n = names.length, sp = (Math.PI * 2) / n, on = 0;
+  const start = (i) => (i - 0.5) * sp;
+  const xy = (a, r) => [cx + Math.sin(a) * r * S, cy - Math.cos(a) * r * S];
+
+  const perSector = Math.round(BARS / n);
+  for (let i = 0; i < n; i++) for (let b = 0; b < perSector; b++) {
+    const f = (b + 0.5) / perSector, a = start(i) + sp * f, edge = Math.abs(f - 0.5) * 2;
+    const shade = 0.45 + 0.54 * noise(b * 1.7 + i * 31);
+    let len, alpha;
+    if (i === on) {
+      // A frozen frame of music: strong lows in the middle, highs fanning out.
+      const v = Math.min(1, (0.3 + 0.65 * noise(edge * 9 + 2.4)) * (1 - edge * 0.5) + (edge < 0.2 ? 0.3 : 0) + 0.12 * noise(b * 3.1));
+      len = 5 + BAR_MAX * v; alpha = 1;
+    } else {
+      len = 3 + 14 * noise(b * 0.53 + i * 9) * (1 - edge * 0.4); alpha = 0.32;
+    }
+    const [x0, y0] = xy(a, R_BAR), [x1, y1] = xy(a, R_BAR + len);
+    g.strokeStyle = ink(alpha, shade, tint(a)); g.lineWidth = 4.2 * S;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  }
+
+  const ring = (r, a, w = 1.2) => { g.beginPath(); g.arc(cx, cy, r * S, 0, Math.PI * 2); g.strokeStyle = ink(a); g.lineWidth = w; g.stroke(); };
+  ring(R_OUT, 0.35); ring(R_IN, 0.35);
+  for (let i = 0; i < n; i++) {
+    const [x0, y0] = xy(start(i), R_IN), [x1, y1] = xy(start(i), R_OUT);
+    g.strokeStyle = ink(0.18); g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  }
+  { const a = start(on) - Math.PI / 2;
+    g.beginPath(); g.arc(cx, cy, R_OUT * S, a, a + sp);
+    g.strokeStyle = ink(0.95, 1, tint(start(on) + sp / 2)); g.lineWidth = 2.4 * S; g.stroke(); }
+
+  function arcText(text, a, r, font, color, spacing, maxArc = Infinity) {
+    g.save(); g.font = font; g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle";
+    const rad = r * S, width = (s) => [...s].reduce((w, ch) => w + g.measureText(ch).width + spacing * S, 0);
+    let chars = [...text];
+    if (width(text) > maxArc * rad) {
+      while (chars.length > 1 && width(chars.join("") + "…") > maxArc * rad) chars.pop();
+      chars = [...(chars.join("").trimEnd() + "…")];
+    }
+    const norm = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2), flip = norm > Math.PI / 2 && norm < Math.PI * 1.5, dir = flip ? -1 : 1;
+    const ws = chars.map((ch) => g.measureText(ch).width + spacing * S);
+    let th = a - (dir * ws.reduce((x, y) => x + y, 0)) / 2 / rad;
+    chars.forEach((ch, k) => {
+      const mid = th + (dir * ws[k]) / 2 / rad, [x, y] = xy(mid, r);
+      g.save(); g.translate(x, y); g.rotate(flip ? mid + Math.PI : mid); g.fillText(ch, 0, 0); g.restore();
+      th += (dir * ws[k]) / rad;
+    });
+    g.restore();
+  }
+  names.forEach((name, i) => {
+    const mid = start(i) + sp / 2;
+    arcText(name, mid, (R_IN + R_OUT) / 2, `600 ${12 * S}px ${FONT}`, ink(i === on ? 1 : 0.45), 0.3, sp - 0.22);
+  });
+  arcText("ON AIR", start(on) + sp / 2, R_IN - 11, `${8 * S}px ${FONT}`, ink(1, 0.68), 1.8);
+
+  function spaced(text, x, y, font, color, sp = 0, align = "center") {
+    g.font = font; g.fillStyle = color; g.textAlign = "left"; g.textBaseline = "middle";
+    const cs = [...text], w = cs.reduce((s, c) => s + g.measureText(c).width, 0) + sp * (cs.length - 1);
+    let at = align === "center" ? x - w / 2 : x;
+    for (const c of cs) { g.fillText(c, at, y); at += g.measureText(c).width + sp; }
+  }
+  const grey = ink(1, 0.66);
+  spaced("UNITED STATES", cx, cy - 30 * S, `300 ${10 * S}px ${FONT}`, grey, 2 * S);
+  spaced("Radio Paradise", cx, cy + 2 * S, `200 ${22 * S}px ${FONT}`, ink(1));
+
+  // --- the name, on the left ----------------------------------------------
+  const X = 84;
+  spaced("Omni Radio", X, 268, `600 76px ${FONT}`, ink(1), -1.5, "left");
+  spaced("Internet radio on a dial.", X, 340, `300 32px ${FONT}`, ink(1, 0.72), 0, "left");
+  spaced("OMNIRADIO.APP", X, 420, `500 15px ${FONT}`, ink(1, 0.45), 3.2, "left");
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@
   "name": "omniradio-minimal",
   "private": true,
   "scripts": {
-    "dev": "bun --watch omniradio/serve.ts"
+    "dev": "bun --watch omniradio/serve.ts",
+    "card": "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --headless --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 --screenshot=omniradio/og.png \"file://$PWD/omniradio/social/card.html\""
   }
 }
