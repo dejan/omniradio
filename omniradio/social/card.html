@@ -36,21 +36,27 @@
 
   // --- the dial, on the right ---------------------------------------------
   // Authored for a 440px dial, like the page's.
-  const S = 1.3, cx = 870, cy = H / 2;
+  const S = 1.45, cx = 860, cy = H / 2;
   const R_IN = 108, R_OUT = 140, R_BAR = 146, BAR_MAX = 46, BARS = 170;
-  const names = ["Radio Paradise", "SomaFM Groove Salad", "Jazz24", "FM4", "KINK"];
-  const n = names.length, sp = (Math.PI * 2) / n, on = 0;
+  // Radio Paradise on the second preset (it swapped places with Groove Salad), so it takes
+  // that segment's warm colours, with the dial turned a little as if it had just been scrolled.
+  const names = ["SomaFM Groove Salad", "Radio Paradise", "Jazz24", "FM4", "KINK"];
+  const n = names.length, sp = (Math.PI * 2) / n, on = 1, ROT = -0.21;
   const start = (i) => (i - 0.5) * sp;
   const xy = (a, r) => [cx + Math.sin(a) * r * S, cy - Math.cos(a) * r * S];
 
+  g.save();
+  g.translate(cx, cy); g.rotate(ROT); g.translate(-cx, -cy);
   const perSector = Math.round(BARS / n);
   for (let i = 0; i < n; i++) for (let b = 0; b < perSector; b++) {
     const f = (b + 0.5) / perSector, a = start(i) + sp * f, edge = Math.abs(f - 0.5) * 2;
     const shade = 0.45 + 0.54 * noise(b * 1.7 + i * 31);
     let len, alpha;
     if (i === on) {
-      // A frozen frame of music: strong lows in the middle, highs fanning out.
-      const v = Math.min(1, (0.3 + 0.65 * noise(edge * 9 + 2.4)) * (1 - edge * 0.5) + (edge < 0.2 ? 0.3 : 0) + 0.12 * noise(b * 3.1));
+      // A frozen frame of music, as a real one tends to look: quiet at one end of the
+      // segment, swelling across it, each bar jittering on its own.
+      const swell = Math.sin(Math.min(1, f / 0.85) * Math.PI / 2) * (f > 0.85 ? 1 - (f - 0.85) * 2.2 : 1);
+      const v = Math.min(1, (0.12 + 0.88 * swell) * (0.7 + 0.3 * noise(b * 2.3 + 4)) + 0.08 * noise(b * 7.9));
       len = 5 + BAR_MAX * v; alpha = 1;
     } else {
       len = 3 + 14 * noise(b * 0.53 + i * 9) * (1 - edge * 0.4); alpha = 0.32;
@@ -78,7 +84,7 @@
       while (chars.length > 1 && width(chars.join("") + "…") > maxArc * rad) chars.pop();
       chars = [...(chars.join("").trimEnd() + "…")];
     }
-    const norm = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2), flip = norm > Math.PI / 2 && norm < Math.PI * 1.5, dir = flip ? -1 : 1;
+    const norm = (((a + ROT) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2), flip = norm > Math.PI / 2 && norm < Math.PI * 1.5, dir = flip ? -1 : 1;
     const ws = chars.map((ch) => g.measureText(ch).width + spacing * S);
     let th = a - (dir * ws.reduce((x, y) => x + y, 0)) / 2 / rad;
     chars.forEach((ch, k) => {
@@ -93,6 +99,7 @@
     arcText(name, mid, (R_IN + R_OUT) / 2, `600 ${12 * S}px ${FONT}`, ink(i === on ? 1 : 0.45), 0.3, sp - 0.22);
   });
   arcText("ON AIR", start(on) + sp / 2, R_IN - 11, `${8 * S}px ${FONT}`, ink(1, 0.68), 1.8);
+  g.restore();
 
   function spaced(text, x, y, font, color, sp = 0, align = "center") {
     g.font = font; g.fillStyle = color; g.textAlign = "left"; g.textBaseline = "middle";
@@ -101,8 +108,11 @@
     for (const c of cs) { g.fillText(c, at, y); at += g.measureText(c).width + sp; }
   }
   const grey = ink(1, 0.66);
-  spaced("UNITED STATES", cx, cy - 30 * S, `300 ${10 * S}px ${FONT}`, grey, 2 * S);
-  spaced("Radio Paradise", cx, cy + 2 * S, `200 ${22 * S}px ${FONT}`, ink(1));
+  spaced("UNITED STATES", cx, cy - 46 * S, `300 ${10 * S}px ${FONT}`, grey, 2 * S);
+  spaced("Radio Paradise", cx, cy - 16 * S, `200 ${22 * S}px ${FONT}`, ink(1));
+  spaced("BONOBO", cx, cy + 14 * S, `${8.5 * S}px ${FONT}`, grey, 1.4 * S);
+  spaced("Kerala", cx, cy + 30 * S, `${11 * S}px ${FONT}`, ink(1, 0.91));
+  spaced("ON AIR", cx, cy + 56 * S, `${7.5 * S}px ${FONT}`, ink(1, 0.42), 2 * S);
 
   // --- the name, on the left ----------------------------------------------
   const X = 84;
