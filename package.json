@@ -1,0 +1,7 @@
+{
+  "name": "omniradio-minimal",
+  "private": true,
+  "scripts": {
+    "dev": "bun --watch omniradio/serve.ts"
+  }
+}
