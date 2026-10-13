@@ -339,7 +339,7 @@ import { NowPlaying } from "./nowplaying.ts";
     const from = presets.indexOf(current.url), to = presets.indexOf(s.url);
     if (turn && from >= 0 && to >= 0) bringRound(from, to);
     current = s;
-    hover = -1;   // show what's now on, not a preview, until the pointer moves again
+    hover = -1; pointer = null;   // show what's now on, not a preview, until the pointer moves again
     persist();
     np.refresh(s.url);
     void radio.play(s.url);
@@ -451,6 +451,7 @@ import { NowPlaying } from "./nowplaying.ts";
   const noise = (x) => { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hash(i) * (1 - u) + hash(i + 1) * u; };
 
   let hover = -1;       // preset under the pointer
+  let pointer = null;   // where the pointer last was over the dial, to re-check hover as the dial turns
 
   // Stepping with the arrows or a swipe turns the dial, the shortest way round, until
   // the new preset sits where the one that was on did. Picking one (click or 1–5) leaves the dial be.
@@ -569,6 +570,7 @@ import { NowPlaying } from "./nowplaying.ts";
     /** Bar j's length: target, or eased toward it while fading out. */
     const settle = (j, target) => (shown[j] = fading ? shown[j] + (target - shown[j]) * ease : target);
     spin(now);
+    if (pointer) { const s = sectorAt(pointer); hover = typeof s === "number" ? s : -1; }
     g.save();
     g.translate(cx, cy); g.rotate(rot); g.translate(-cx, -cy);
 
@@ -637,6 +639,17 @@ import { NowPlaying } from "./nowplaying.ts";
         arcText(tag, mid, R_IN - 11, `${8 * S}px ${FONT}`, ink(a, 0.68), 1.8);
       }
     });
+
+    // A hovered preset that isn't on (or any, while the radio's off) shows what it's playing outside the dial, along the circle.
+    if (hover >= 0 && (hover !== onDial || !isLive) && titles[presets[hover]]) {
+      const [artist, song] = splitTitle(titles[presets[hover]]);
+      const mid = start(hover) + sp / 2, room = Math.max(sp - 0.1, 1.1);
+      const norm = (((mid + rot) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      const flip = norm > Math.PI / 2 && norm < Math.PI * 1.5;   // upside down: the outer line reads lower
+      const [rArtist, rSong] = flip ? [178, 192] : [194, 180];
+      if (artist) arcText(artist.toUpperCase(), mid, artist && song ? rArtist : 186, `${8 * S}px ${FONT}`, ink(1, 0.66), 1.4, room);
+      if (song) arcText(song, mid, artist ? rSong : 186, `${11 * S}px ${FONT}`, ink(1, 0.91), 0, room);
+    }
     g.restore();
 
     // Volume: a bright arc along the inner ring for a moment after it changes.
@@ -657,11 +670,10 @@ import { NowPlaying } from "./nowplaying.ts";
       g.lineWidth = 2.4; g.stroke();
     }
 
-    // --- centre: the hovered preset, else the station that's on ------------
+    // --- centre: the station that's on ---------------------------------------
     const maxW = R_IN * 1.6 * S;
     const grey = ink(1, 0.66);
-    const preview = hover >= 0 && hover !== onDial;
-    const s = preview ? byUrl.get(presets[hover]) : current;
+    const s = current;
     const [artist, song] = titles[s.url] ? splitTitle(titles[s.url]) : ["", ""];
     const top = volAge < 1600 ? `VOLUME ${Math.round(volume * 100)}` : countryName(s).toUpperCase();
     spaced(top, cy - 46 * S, `300 ${10 * S}px ${FONT}`, grey, 2, maxW);
@@ -671,13 +683,12 @@ import { NowPlaying } from "./nowplaying.ts";
       spaced(song, cy + 30 * S, `${11 * S}px ${FONT}`, ink(1, 0.91), 0, maxW * 0.9);
     } else if (np.isKnown(s.url)) {
       spaced("NO SONG TITLE", cy + 18 * S, `${8.5 * S}px ${FONT}`, grey, 1.4, maxW);
-    } else if (!preview && status !== "stopped" && status !== "error") {
+    } else if (status !== "stopped" && status !== "error") {
       // The station's servers don't let a web page read what's on (no CORS).
       const note = np.methodOf(s.url) === "none" ? "NO TRACK INFO" : "LOOKING UP THE TRACK";
       spaced(note, cy + 18 * S, `${8.5 * S}px ${FONT}`, grey, 1.4, maxW);
     }
-    const foot = preview ? "CLICK TO TUNE"
-      : status === "stopped" ? (touch.matches ? "TAP TO PLAY" : "SPACE TO PLAY")
+    const foot = status === "stopped" ? (touch.matches ? "TAP TO PLAY" : "SPACE TO PLAY")
       : status === "error" ? "NO SIGNAL"
       : status === "loading" ? "TUNING" : "ON AIR";
     spaced(foot, cy + 56 * S, `${7.5 * S}px ${FONT}`, ink(1, 0.42), 2);
@@ -699,11 +710,10 @@ import { NowPlaying } from "./nowplaying.ts";
     return Math.floor(((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / span());
   }
   canvas.addEventListener("pointermove", (e) => {
-    const s = sectorAt(e);
-    hover = typeof s === "number" ? s : -1;
-    canvas.style.cursor = s === -1 ? "default" : "pointer";
+    pointer = { clientX: e.clientX, clientY: e.clientY };
+    canvas.style.cursor = sectorAt(e) === -1 ? "default" : "pointer";
   });
-  canvas.addEventListener("pointerleave", () => { hover = -1; });
+  canvas.addEventListener("pointerleave", () => { hover = -1; pointer = null; });
   canvas.addEventListener("click", (e) => {
     if (swiped) { swiped = false; return; }
     const s = sectorAt(e);
@@ -728,6 +738,7 @@ import { NowPlaying } from "./nowplaying.ts";
       gestureAxis = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? "x" : "y";
     }
     if (gestureAxis === "y") {
+      if (e.target === canvas) pointer = { clientX: e.clientX, clientY: e.clientY };
       rotTo += e.deltaY * (e.deltaMode ? 30 : 1) * 0.004;
       if (still.matches) { rot = rotTo; rotV = 0; }
     } else if (swipe !== Infinity) {
