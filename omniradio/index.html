@@ -423,7 +423,6 @@ import { NowPlaying } from "./nowplaying.ts";
 
   // Authored for a 440px dial.
   const R_IN = 108, R_OUT = 140, R_BAR = 146, BAR_MAX = 46, BARS_PER_RING = 170;
-  const GAP = 0.035;
 
   const sectors = () => Math.max(1, presets.length);
   const span = () => (Math.PI * 2) / sectors();
@@ -591,12 +590,12 @@ import { NowPlaying } from "./nowplaying.ts";
       }
     } else for (let i = 0; i < n; i++) {
       const home = onDial < 0 ? 0 : start(onDial) + sp / 2;   // middle of the preset that's on
-      const a0 = start(i) + GAP, a1 = start(i) + sp - GAP;
       // A station that isn't a preset plays across the whole ring.
       const tuned = onDial < 0 ? isLive || fading : i === onDial;
       for (let b = 0; b < perSector; b++) {
-        const f = b / (perSector - 1);
-        const a = a0 + (a1 - a0) * f;
+        // Half a step in from each border, so the spacing runs on unbroken into the next preset.
+        const f = (b + 0.5) / perSector;
+        const a = start(i) + sp * f;
         const edge = Math.abs(f - 0.5) * 2;             // 0 in the middle, 1 at the edges
         const shade = 0.45 + 0.54 * noise(b * 1.7 + i * 31);
         let len, alpha;
@@ -634,7 +633,7 @@ import { NowPlaying } from "./nowplaying.ts";
     }
     if (onDial >= 0 && live()) {
       const a = start(onDial) - Math.PI / 2;
-      g.beginPath(); g.arc(cx, cy, R_OUT * S, a + GAP, a + sp - GAP);
+      g.beginPath(); g.arc(cx, cy, R_OUT * S, a, a + sp);
       g.strokeStyle = accent(status === "playing" ? 0.95 : 0.4 + 0.4 * Math.sin(t * 6), 1, start(onDial) + sp / 2);
       g.lineWidth = 2.4; g.stroke();
     }
