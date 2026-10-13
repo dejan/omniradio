@@ -137,7 +137,7 @@
 <div id="stage">
   <canvas id="dial" aria-label="Station dial"></canvas>
   <div id="keys">
-    <span class="desk"><kbd>space</kbd> <span class="play-label">play</span> · <kbd>←→</kbd> tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>p</kbd> panel<span> · <kbd>s</kbd> spectrum</span></span>
+    <span class="desk"><kbd>space</kbd> <span class="play-label">play</span> · <kbd>←→</kbd> tune · <kbd>↑↓</kbd> volume · <kbd>1–5</kbd> preset · <kbd>p</kbd> panel</span>
     <span class="touch">tap <kbd>centre</kbd> <span class="play-label">play</span> · tap a <kbd>station</kbd> tune</span>
   </div>
 </div>
@@ -206,12 +206,9 @@ import { NowPlaying } from "./nowplaying.ts";
   let history = Array.isArray(saved.history) ? saved.history.slice(0, HISTORY) : [];
   // Unset until one is picked: until then it's Prism.
   let theme = typeof saved.theme === "string" ? saved.theme : undefined;
-  // The spectrum of what's on, on its preset or spread around the whole dial (s switches).
-  // Earlier versions saved it as a named effect.
-  let full = saved.full === true || /ring$/i.test(saved.effect ?? "");
   let collapsed = saved.collapsed === true;
   const persist = () => {
-    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history, theme, full, collapsed })); } catch {}
+    try { localStorage.setItem(KEY, JSON.stringify({ presets, last: current.url, volume, history, theme, collapsed })); } catch {}
   };
 
   // ===========================================================================
@@ -450,7 +447,6 @@ import { NowPlaying } from "./nowplaying.ts";
     rot += rotV * dt;
   }
   let volShownAt = -1e9;
-  let cueAt = -1e9;   // when the spectrum was last switched
 
   // When the radio stops, the bars ease down to rest instead of snapping there.
   const FADE_MS = 900;
@@ -559,37 +555,11 @@ import { NowPlaying } from "./nowplaying.ts";
     /** One bar of length len at angle a. */
     const bar = (a, len, color) => {
       const [x0, y0] = xy(a, R_BAR), [x1, y1] = xy(a, R_BAR + len);
-      g.strokeStyle = color; g.lineWidth = 2.2 * S; g.lineCap = "butt";
+      g.strokeStyle = color; g.lineWidth = 4.2 * S; g.lineCap = "butt";
       g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
     };
-    // Switching the spectrum while nothing plays sends one sweep over where it would show,
-    // on top of the idle bars so it settles straight back into them.
-    const cue = isLive ? -1 : (now - cueAt) / 1000 * 1.3 - 0.2;   // sweep's front, -0.2 → 1.2
-    const cueing = cue >= -0.2 && cue <= 1.2;
-    const wave = (x) => (cueing ? Math.exp(-Math.pow((cue - x) * 7, 2)) : 0);
     const perSector = Math.round(BARS_PER_RING / n);
-    if (full && (isLive || fading)) {
-      // One fan around the whole dial: lows at the preset that's on, highs opposite it.
-      const mid = onDial < 0 ? 0 : start(onDial) + sp / 2;
-      for (let b = 0; b < BARS_PER_RING; b++) {
-        const u = b / BARS_PER_RING;
-        const edge = u < 0.5 ? u * 2 : (1 - u) * 2;       // 0 at the preset, 1 opposite
-        const shade = 0.45 + 0.54 * noise(b * 1.7);
-        let len;
-        if (!isLive) {
-          len = 3;                                         // stopped: sink to rest
-        } else if (status === "playing") {
-          len = 5 + BAR_MAX * bands[Math.min(BANDS - 1, Math.floor(edge * BANDS))] * (0.82 + 0.18 * noise(t * 7 + b * 2.3));
-        } else {
-          // Tuning sweep, out from the preset both ways.
-          const sweep = Math.exp(-Math.pow(((t * 1.3) % 1.4 - 0.2 - edge) * 7, 2));
-          len = 4 + 18 * sweep + 3 * noise(t * 20 + b);
-        }
-        const alpha = isLive ? (status === "playing" ? 1 : 0.9) : 0.32 + 0.6 * fadeLeft;
-        bar(mid + u * Math.PI * 2, settle(b, len), accent(alpha, shade, mid + u * Math.PI * 2));
-      }
-    } else for (let i = 0; i < n; i++) {
-      const home = onDial < 0 ? 0 : start(onDial) + sp / 2;   // middle of the preset that's on
+    for (let i = 0; i < n; i++) {
       // A station that isn't a preset plays across the whole ring.
       const tuned = onDial < 0 ? isLive || fading : i === onDial;
       for (let b = 0; b < perSector; b++) {
@@ -613,11 +583,6 @@ import { NowPlaying } from "./nowplaying.ts";
           const on = titles[presets[i]] ? 1 : 0.5;
           len = 3 + (5 + 9 * on) * noise(t * 0.6 + b * 0.53 + i * 9) * (1 - edge * 0.4);
           alpha = (i === hover ? 0.75 : 0.32) * (status === "error" && i === onDial ? 0.5 : 1);
-          // A switch while stopped rides over the idle bars: round the whole dial from the
-          // preset that's on for the ring, across that preset alone for its own bars.
-          const away = Math.abs(((a - home) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI) / Math.PI;
-          const c = full ? wave(away) : tuned ? wave(f) : 0;
-          len += 18 * c; alpha += (0.9 - alpha) * c;
         }
         const glow = tuned && (fading || (status !== "stopped" && status !== "error"));
         bar(a, settle(i * perSector + b, len), glow ? accent(alpha, shade, a) : hued(alpha, shade, a, pal.ink));
@@ -773,7 +738,6 @@ import { NowPlaying } from "./nowplaying.ts";
     else if (e.key === "ArrowLeft") step(-1);
     else if (e.key === "ArrowUp") { e.preventDefault(); setVolume(volume + 0.05); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
-    else if (e.key === "s") { full = !full; cueAt = performance.now(); persist(); }
     else if (e.key === "p") { panel.classList.toggle("collapsed", collapsed = !collapsed); persist(); }
     // 1–5 name places on the dial, clockwise from the top, whichever preset has turned there.
     else if (/^[1-5]$/.test(e.key)) { const n = sectors(); pick(((+e.key - 1 - Math.round(rotTo / span())) % n + n) % n); }
