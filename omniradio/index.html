@@ -422,7 +422,7 @@ import { NowPlaying } from "./nowplaying.ts";
   resize();
 
   // Authored for a 440px dial.
-  const R_IN = 108, R_OUT = 134, R_BAR = 146, BAR_MAX = 46, BARS_PER_RING = 170;
+  const R_IN = 108, R_OUT = 140, R_BAR = 146, BAR_MAX = 46, BARS_PER_RING = 170;
   const GAP = 0.035;
 
   const sectors = () => Math.max(1, presets.length);
@@ -646,8 +646,6 @@ import { NowPlaying } from "./nowplaying.ts";
       const dim = live() && !isCur && i !== hover;
       arcText(s.name, mid, (R_IN + R_OUT) / 2, `600 ${12 * Math.min(1, Math.sqrt(5 / n)) * S}px ${FONT}`,
         ink(dim ? 0.45 : i === hover || isCur ? 1 : 0.85), 0.3, sp - 0.22);
-      arcText(countryName(s).toLowerCase(), mid, R_OUT + 6, `${8.5 * S}px ${FONT}`,
-        ink(dim ? 0.45 : 0.9, 0.56), 0.4, sp - 0.15);
       if (isCur && status !== "stopped") {
         const tag = status === "playing" ? "ON AIR" : status === "loading" ? "TUNING" : "NO SIGNAL";
         const a = status === "loading" ? 0.5 + 0.5 * Math.sin(t * 6) : 1;
