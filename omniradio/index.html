@@ -17,7 +17,7 @@
   // Set the theme before first paint: the one picked, else Prism.
   try {
     const picked = JSON.parse(localStorage.getItem("omniradio.dial") ?? "{}")?.theme;
-    const known = ["prism", "graphite", "paper", "amber", "phosphor", "midnight"];
+    const known = ["prism", "graphite", "noir", "amber", "phosphor", "midnight", "cobalt", "lemon", "paper", "sage"];
     document.documentElement.dataset.theme = known.includes(picked) ? picked : "prism";
   } catch {}
 </script>
@@ -29,6 +29,10 @@
   [data-theme="amber"]    { --bg: #15100a; --panel: #1d160e; --ink: 255 204 140; --accent: 255 150 50;  color-scheme: dark; }
   [data-theme="phosphor"] { --bg: #08110b; --panel: #0e1912; --ink: 160 245 180; --accent: 90 255 140;  color-scheme: dark; }
   [data-theme="midnight"] { --bg: #0f1522; --panel: #151c2b; --ink: 214 224 245; --accent: 110 168 255; color-scheme: dark; }
+  [data-theme="cobalt"]   { --bg: #2a3ef5; --panel: #2536e0; --ink: 255 255 255; --accent: 255 255 255; color-scheme: dark; }
+  [data-theme="sage"]     { --bg: #dfe5d6; --panel: #d4dbca; --ink: 32 44 36;    --accent: 46 122 84;   color-scheme: light; }
+  [data-theme="noir"]     { --bg: #000000; --panel: #0b0b0b; --ink: 228 228 228; --accent: 255 64 56;   color-scheme: dark; }
+  [data-theme="lemon"]    { --bg: #ffd60a; --panel: #f2ca00; --ink: 20 18 10;    --accent: 20 18 10;    color-scheme: light; }
   /* --rainbow paints the dial's bars by their angle round it, so each preset gets its own colour;
      its value is the lightness of those colours. */
   [data-theme="prism"]    { --bg: #15111f; --panel: #1c1729; --ink: 244 238 255; --accent: 255 92 170;  --rainbow: 0.64; color-scheme: dark; }
@@ -763,7 +767,7 @@ import { NowPlaying } from "./nowplaying.ts";
   // ===========================================================================
   // Themes — the colours live in the CSS; the dial reads them back on a change.
   // ===========================================================================
-  const THEMES = { prism: "Prism", graphite: "Graphite", paper: "Paper", amber: "Amber", phosphor: "Phosphor", midnight: "Midnight" };
+  const THEMES = { prism: "Prism", graphite: "Graphite", noir: "Noir", amber: "Amber", phosphor: "Phosphor", midnight: "Midnight", cobalt: "Cobalt", lemon: "Lemon", paper: "Paper", sage: "Sage" };
   const themeList = document.getElementById("themelist");
   function applyTheme() {
     const name = theme in THEMES ? theme : "prism";
