@@ -557,15 +557,11 @@ import { NowPlaying } from "./nowplaying.ts";
     g.translate(cx, cy); g.rotate(rot); g.translate(-cx, -cy);
 
     // --- bars ------------------------------------------------------------
-    /** One bar of length len at angle a, with the hairline grain beyond it. */
-    const bar = (a, len, color, grain, seed) => {
+    /** One bar of length len at angle a. */
+    const bar = (a, len, color) => {
       const [x0, y0] = xy(a, R_BAR), [x1, y1] = xy(a, R_BAR + len);
-      g.strokeStyle = color; g.lineWidth = 4.4 * S; g.lineCap = "butt";
+      g.strokeStyle = color; g.lineWidth = 2.2 * S; g.lineCap = "butt";
       g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
-      // Hairline grain beyond each bar, as in the reference.
-      const [x2, y2] = xy(a, R_BAR + len + 5 + 12 * noise(seed + t * 0.4));
-      g.strokeStyle = ink(grain); g.lineWidth = 1;
-      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
     };
     // Switching the spectrum while nothing plays sends one sweep over where it would show,
     // on top of the idle bars so it settles straight back into them.
@@ -591,7 +587,7 @@ import { NowPlaying } from "./nowplaying.ts";
           len = 4 + 18 * sweep + 3 * noise(t * 20 + b);
         }
         const alpha = isLive ? (status === "playing" ? 1 : 0.9) : 0.32 + 0.6 * fadeLeft;
-        bar(mid + u * Math.PI * 2, settle(b, len), accent(alpha, shade, mid + u * Math.PI * 2), 0.1, b * 0.9);
+        bar(mid + u * Math.PI * 2, settle(b, len), accent(alpha, shade, mid + u * Math.PI * 2));
       }
     } else for (let i = 0; i < n; i++) {
       const home = onDial < 0 ? 0 : start(onDial) + sp / 2;   // middle of the preset that's on
@@ -625,8 +621,7 @@ import { NowPlaying } from "./nowplaying.ts";
           len += 18 * c; alpha += (0.9 - alpha) * c;
         }
         const glow = tuned && (fading || (status !== "stopped" && status !== "error"));
-        bar(a, settle(i * perSector + b, len), glow ? accent(alpha, shade, a) : hued(alpha, shade, a, pal.ink),
-          tuned ? 0.1 : 0.05, b * 0.9 + i * 5);
+        bar(a, settle(i * perSector + b, len), glow ? accent(alpha, shade, a) : hued(alpha, shade, a, pal.ink));
       }
     }
 
