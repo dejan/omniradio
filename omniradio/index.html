@@ -140,18 +140,10 @@
 
   #history ol { list-style: none; margin: 0 -6px; padding: 0; font: 12px/1.75 var(--mono); overflow-y: auto; flex: 1; min-height: 0; }
   #history li { display: flex; gap: 12px; padding: 0 6px; border-radius: 4px; color: var(--muted); white-space: nowrap; }
-  #history li:not(.empty):hover { background: rgb(var(--ink) / 0.08); }
   #history li:first-child { color: var(--fg); }
   #history .t { color: var(--faint); }
   #history .what { overflow: hidden; text-overflow: ellipsis; }
   #history .on { color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
-  /* Out of the layout until shown, so they never squeeze the titles for nothing. */
-  #history a { display: none; align-items: center; gap: 4px; color: var(--faint); text-decoration: none; }
-  #history a:first-of-type { margin-left: auto; }   /* pinned to the right edge */
-  #history a svg { width: 12px; height: 12px; flex: none; }
-  #history a:hover { color: var(--fg); }
-  #history li:hover a, #history li:focus-within a { display: inline-flex; }
-  @media (hover: none) { #history a { display: inline-flex; } }   /* no hover to reveal them by touch */
   #history li.empty { color: var(--faint); }
 
   @media (max-width: 720px) {
@@ -160,7 +152,6 @@
     #panel[data-show="history"] > :not(#history), #panel[data-show="stations"] > :not(#stations) { display: none; }
     #panel .tab { display: block; }
     #panel .head > h2 { display: none; }
-    #history a span { display: none; }   /* icons only */
   }
 
   /* Styled like the recently played list: one line each, name then a note. */
@@ -417,6 +408,17 @@ import { NowPlaying } from "./nowplaying.ts";
     return k > 0 ? [t.slice(0, k), t.slice(k + 3)] : ["", t];
   };
 
+  // What a station puts in its title between songs: news, ads, promos, its web address or phone
+  // number. Kept to words no band name would trip over (Talk Talk, Traffic, Weather Report…).
+  const NOT_A_TRACK = /^(the )?news\b|\b(nachrichten|advert\w*|commercials?|werbung|publicit[eé]|jingles?|sponsored|podcast|on air|up next|coming up|with your host|(morning|breakfast|drive ?time) show)\b|www\.|https?:|\.(com|net|org|fm)\b|\d{3}[\s-]\d{3}[\s-]?\d{2,}/i;
+  /** Whether a stream title names a song ("Artist - Title"), rather than talk, an ad or the station itself. */
+  function isTrack(t, station) {
+    const [artist, song] = splitTitle(t);
+    if (!artist.trim() || !song.trim() || t.length > 120 || NOT_A_TRACK.test(t)) return false;
+    const name = fold(station.name);
+    return ![artist, song].some((p) => fold(p).trim() === name);
+  }
+
   function noteTitle() {
     const t = titles[current.url];
     if (!t || radio.status !== "playing") return;
@@ -578,6 +580,28 @@ import { NowPlaying } from "./nowplaying.ts";
 
   const pad = (n) => String(n).padStart(2, "0");
 
+  // Spotify and YouTube, for looking up the song that's on: each a 24×24 mark with the
+  // background cut back into it, drawn under the song where "space to play" sits when stopped.
+  const youtubeMark = new Path2D(); youtubeMark.roundRect(1, 4.5, 22, 15, 4.5);
+  const LINKS = {
+    spotify: { title: "Search on Spotify", url: (q) => `https://open.spotify.com/search/${q}`,
+      mark: new Path2D("M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22z"),
+      cut: new Path2D("M6.5 9.2c3.8-1.1 8-.8 11.2 1M7 12.6c3.2-.9 6.6-.6 9.3.9M7.6 15.8c2.5-.7 5-.5 7.2.7"), stroked: true },
+    youtube: { title: "Search on YouTube", url: (q) => `https://www.youtube.com/results?search_query=${q}`,
+      mark: youtubeMark, cut: new Path2D("M10 8.8v6.4l5.5-3.2z") },
+  };
+  const LINK_SIZE = 15, LINK_GAP = 12;
+  let links = [];        // where the links are drawn this frame: { id, x, y }
+  let linkHover = "";    // the one under the pointer
+  function drawLink({ id, x, y }) {
+    const k = (LINK_SIZE * S) / 24, l = LINKS[id];
+    g.save(); g.translate(x - 12 * k, y - 12 * k); g.scale(k, k);
+    g.fillStyle = ink(1, id === linkHover ? 0.91 : 0.5); g.fill(l.mark);
+    g.fillStyle = g.strokeStyle = `rgb(${pal.bg})`;
+    if (l.stroked) { g.lineWidth = 1.6; g.lineCap = "round"; g.stroke(l.cut); } else g.fill(l.cut);
+    g.restore();
+  }
+
 
   function frame(now) {
     if (resized) { resized = false; resize(); }
@@ -732,6 +756,9 @@ import { NowPlaying } from "./nowplaying.ts";
     }
     if (status === "stopped")
       spaced(touch.matches ? "TAP TO PLAY" : "SPACE TO PLAY", cy + 56 * S, `${7.5 * S}px ${FONT}`, ink(1, 0.42), 2);
+    links = isLive && song && isTrack(titles[s.url], s) ? Object.keys(LINKS).map((id, i) => ({ id, x: cx + (i - 0.5) * (LINK_SIZE + LINK_GAP) * S, y: cy + 56 * S })) : [];
+    if (!links.some((l) => l.id === linkHover)) linkHover = "";
+    links.forEach(drawLink);
 
     requestAnimationFrame(frame);
   }
@@ -749,13 +776,22 @@ import { NowPlaying } from "./nowplaying.ts";
     const a = Math.atan2(x, -y) - rot - start(0);
     return Math.floor(((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / span());
   }
+  /** The song link under the pointer, if any. */
+  function linkAt(e) {
+    const r = canvas.getBoundingClientRect();
+    return links.find((l) => Math.hypot(e.clientX - r.left - l.x, e.clientY - r.top - l.y) < (LINK_SIZE / 2 + 4) * S);
+  }
   canvas.addEventListener("pointermove", (e) => {
     pointer = { clientX: e.clientX, clientY: e.clientY };
-    canvas.style.cursor = sectorAt(e) === -1 ? "default" : "pointer";
+    linkHover = linkAt(e)?.id ?? "";
+    canvas.title = linkHover ? LINKS[linkHover].title : "";
+    canvas.style.cursor = linkHover || sectorAt(e) !== -1 ? "pointer" : "default";
   });
-  canvas.addEventListener("pointerleave", () => { hover = -1; pointer = null; });
+  canvas.addEventListener("pointerleave", () => { hover = -1; pointer = null; linkHover = ""; });
   canvas.addEventListener("click", (e) => {
     if (swiped) { swiped = false; return; }
+    const link = linkAt(e);
+    if (link) return void window.open(LINKS[link.id].url(encodeURIComponent(titles[current.url])), "_blank", "noopener");
     const s = sectorAt(e);
     if (s === "centre") return toggle();
     if (s >= 0) pick(s);
@@ -923,16 +959,12 @@ import { NowPlaying } from "./nowplaying.ts";
   });
 
   const played = document.getElementById("played");
-  const SPOTIFY = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M6.5 9.2c3.8-1.1 8-.8 11.2 1M7 12.6c3.2-.9 6.6-.6 9.3.9M7.6 15.8c2.5-.7 5-.5 7.2.7" fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-  const YOUTUBE = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="currentColor"/><path d="M10 8.8v6.4l5.5-3.2z" fill="var(--bg)"/></svg>`;
   function renderHistory() {
     if (!history.length) { played.innerHTML = `<li class="empty">Song titles you hear show up here.</li>`; return; }
     played.innerHTML = history.map((h) => {
-      const d = new Date(h.at), q = encodeURIComponent(h.title);
+      const d = new Date(h.at);
       return `<li><span class="t">${pad(d.getHours())}:${pad(d.getMinutes())}</span>
-        <span class="what">${esc(h.title)}</span><span class="on">· ${esc(h.station)}</span>
-        <a href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener" title="Search on Spotify">${SPOTIFY}<span>Spotify</span></a>
-        <a href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener" title="Search on YouTube">${YOUTUBE}<span>YouTube</span></a></li>`;
+        <span class="what">${esc(h.title)}</span><span class="on">· ${esc(h.station)}</span></li>`;
     }).join("");
   }
   renderHistory();
