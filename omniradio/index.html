@@ -485,6 +485,8 @@ import { NowPlaying } from "./nowplaying.ts";
 
   let hover = -1;       // preset under the pointer
   let pointer = null;   // where the pointer last was over the dial, to re-check hover as the dial turns
+  const outer = new Map();   // url → how much of its track info still shows outside the dial (1 → 0)
+  const OUTER_IN_MS = 180, OUTER_OUT_MS = 6000;
 
   // The dial only turns when scrolled or dragged up/down; tuning leaves it be.
   let rot = 0, rotV = 0, rotTo = 0, rotAt = 0;
@@ -592,7 +594,8 @@ import { NowPlaying } from "./nowplaying.ts";
     wasLive = isLive;
     const fading = now < fadeUntil;
     const fadeLeft = fading ? (fadeUntil - now) / FADE_MS : 0;   // 1 → 0 over the fade
-    const ease = 1 - Math.exp(-(now - lastFrame) / 140);
+    const dt = now - lastFrame;
+    const ease = 1 - Math.exp(-dt / 140);
     lastFrame = now;
     /** Bar j's length: target, or eased toward it while fading out. */
     const settle = (j, target) => (shown[j] = fading ? shown[j] + (target - shown[j]) * ease : target);
@@ -670,16 +673,25 @@ import { NowPlaying } from "./nowplaying.ts";
       }
     });
 
-    // A hovered preset that isn't on (or any, while the radio's off) shows what it's playing outside the dial, along the circle.
-    if (hover >= 0 && (hover !== onDial || !isLive) && titles[presets[hover]]) {
-      const [artist, song] = splitTitle(titles[presets[hover]]);
-      const mid = start(hover) + sp / 2, room = Math.max(sp - 0.1, 1.1);
+    // A hovered preset that isn't on (or any, while the radio's off) shows what it's playing outside the dial,
+    // along the circle, and lingers there a long while after the pointer moves on.
+    presets.forEach((url, i) => {
+      const shows = i === hover && (i !== onDial || !isLive) && titles[url];
+      const was = outer.get(url) ?? 0;
+      const k = i === onDial && isLive ? 0   // it's in the centre now
+        : shows ? Math.min(1, was + dt / OUTER_IN_MS)
+        : Math.max(0, was - dt / OUTER_OUT_MS);
+      if (k > 0) outer.set(url, k); else { outer.delete(url); return; }
+      if (!titles[url]) return;
+      const fade = shows ? k : k * k * (3 - 2 * k);   // ease out softly at the very end
+      const [artist, song] = splitTitle(titles[url]);
+      const mid = start(i) + sp / 2, room = Math.max(sp - 0.1, 1.1);
       const norm = (((mid + rot) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       const flip = norm > Math.PI / 2 && norm < Math.PI * 1.5;   // upside down: the outer line reads lower
       const [rArtist, rSong] = flip ? [178, 192] : [194, 180];
-      if (artist) arcText(artist.toUpperCase(), mid, artist && song ? rArtist : 186, `${8 * S}px ${FONT}`, ink(1, 0.66), 1.4, room);
-      if (song) arcText(song, mid, artist ? rSong : 186, `${11 * S}px ${FONT}`, ink(1, 0.91), 0, room);
-    }
+      if (artist) arcText(artist.toUpperCase(), mid, artist && song ? rArtist : 186, `${8 * S}px ${FONT}`, ink(fade, 0.66), 1.4, room);
+      if (song) arcText(song, mid, artist ? rSong : 186, `${11 * S}px ${FONT}`, ink(fade, 0.91), 0, room);
+    });
     g.restore();
 
     // Volume: a bright arc along the inner ring for a moment after it changes.
