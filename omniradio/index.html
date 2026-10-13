@@ -431,7 +431,7 @@ import { NowPlaying } from "./nowplaying.ts";
 
   let hover = -1;       // preset under the pointer
 
-  // Stepping with the arrows or the wheel turns the dial, the shortest way round, until
+  // Stepping with the arrows or a swipe turns the dial, the shortest way round, until
   // the new preset sits where the one that was on did. Picking one (click or 1–5) leaves the dial be.
   let rot = 0, rotV = 0, rotTo = 0, rotAt = 0;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -692,11 +692,26 @@ import { NowPlaying } from "./nowplaying.ts";
     const st = byUrl.get(presets[i]);
     if (st === current && live()) radio.stop(); else play(st);
   }
-  let wheel = 0;
-  canvas.addEventListener("wheel", (e) => {
+  // Scrolling up/down turns the dial freely without tuning. A sideways swipe steps one preset:
+  // it (and its momentum) fires a stream of wheel events, so after stepping, ignore the rest until
+  // the stream goes quiet. A gesture keeps to the axis it started on.
+  let swipe = 0, gestureAxis = "", gestureEnd = 0;
+  canvas.parentElement.addEventListener("wheel", (e) => {
     e.preventDefault();
-    wheel += e.deltaY;
-    if (Math.abs(wheel) > 80) { step(Math.sign(wheel)); wheel = 0; }
+    const now = performance.now();
+    if (now > gestureEnd) { gestureAxis = ""; swipe = 0; }
+    gestureEnd = now + 200;
+    if (!gestureAxis) {
+      if (Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY)) < 2) return;
+      gestureAxis = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? "x" : "y";
+    }
+    if (gestureAxis === "y") {
+      rotTo += e.deltaY * (e.deltaMode ? 30 : 1) * 0.004;
+      if (still.matches) { rot = rotTo; rotV = 0; }
+    } else if (swipe !== Infinity) {
+      swipe += e.deltaX;
+      if (Math.abs(swipe) > 6) { step(Math.sign(swipe)); swipe = Infinity; }
+    }
   }, { passive: false });
 
   function setVolume(v) {
