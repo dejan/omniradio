@@ -335,9 +335,7 @@ import { NowPlaying } from "./nowplaying.ts";
   window.omni = { radio };   // for poking at it from the console
   const live = () => radio.status === "playing" || radio.status === "loading";
 
-  function play(s, turn = false) {
-    const from = presets.indexOf(current.url), to = presets.indexOf(s.url);
-    if (turn && from >= 0 && to >= 0) bringRound(from, to);
+  function play(s) {
     current = s;
     hover = -1; pointer = null;   // show what's now on, not a preview, until the pointer moves again
     persist();
@@ -350,7 +348,7 @@ import { NowPlaying } from "./nowplaying.ts";
   /** Next/previous preset. */
   function step(by) {
     const i = presets.indexOf(current.url);
-    play(byUrl.get(presets[(i + by + PRESETS) % PRESETS]), true);
+    play(byUrl.get(presets[(i + by + PRESETS) % PRESETS]));
   }
 
   /**
@@ -453,15 +451,9 @@ import { NowPlaying } from "./nowplaying.ts";
   let hover = -1;       // preset under the pointer
   let pointer = null;   // where the pointer last was over the dial, to re-check hover as the dial turns
 
-  // Stepping with the arrows or a swipe turns the dial, the shortest way round, until
-  // the new preset sits where the one that was on did. Picking one (click or 1–5) leaves the dial be.
+  // The dial only turns when scrolled or dragged up/down; tuning leaves it be.
   let rot = 0, rotV = 0, rotTo = 0, rotAt = 0;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  function bringRound(from, to) {
-    const n = sectors(), d = ((to - from) % n + n + n / 2) % n - n / 2;   // shortest way round
-    rotTo -= Math.round(d) * span();
-    if (still.matches) { rot = rotTo; rotV = 0; }
-  }
   function spin(now) {
     const dt = Math.min(0.05, (now - rotAt) / 1000);
     rotAt = now;
@@ -637,6 +629,9 @@ import { NowPlaying } from "./nowplaying.ts";
         const tag = status === "playing" ? "ON AIR" : status === "loading" ? "TUNING" : "NO SIGNAL";
         const a = status === "loading" ? 0.5 + 0.5 * Math.sin(t * 6) : 1;
         arcText(tag, mid, R_IN - 11, `${8 * S}px ${FONT}`, ink(a, 0.68), 1.8);
+      } else {
+        // The others carry their preset number (the 1–5 key) where the tag would be.
+        arcText(String(i + 1), mid, R_IN - 11, `${8 * S}px ${FONT}`, ink(i === hover ? 0.7 : 0.35), 1.8);
       }
     });
 
@@ -813,8 +808,8 @@ import { NowPlaying } from "./nowplaying.ts";
     else if (e.key === "ArrowUp") { e.preventDefault(); setVolume(volume + 0.05); }
     else if (e.key === "ArrowDown") { e.preventDefault(); setVolume(volume - 0.05); }
     else if (e.key === "p") { panel.classList.toggle("collapsed", collapsed = !collapsed); persist(); }
-    // 1–5 name places on the dial, clockwise from the top, whichever preset has turned there.
-    else if (/^[1-5]$/.test(e.key)) { const n = sectors(); pick(((+e.key - 1 - Math.round(rotTo / span())) % n + n) % n); }
+    // 1–5 pick the preset with that number, wherever the dial has turned it.
+    else if (/^[1-5]$/.test(e.key) && +e.key <= presets.length) pick(+e.key - 1);
   });
 
   // ===========================================================================
