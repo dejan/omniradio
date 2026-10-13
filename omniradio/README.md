@@ -43,3 +43,10 @@ way out), so any static host works once that file is built to JS.
   `manifest.webmanifest` and the icons in `icons/` describe it, and `sw.js` caches the page,
   catalog and icons so the app opens offline (the streams still need a connection); it fetches
   from the network first, so changes show up on the next load. The title bar follows the theme.
+
+## Deploy
+
+Pushes to main that touch `omniradio/` run `.github/workflows/deploy.yml`, which builds the
+`Dockerfile` (nginx serving the files, with `nowplaying.ts` transpiled to JS under the same
+name), pushes it to GHCR and applies `deploy/` to the cluster at omniradio.app. The repo
+needs the `KUBE_CONFIG` and `GHCR_PULL_TOKEN` secrets, as in the main omniradio repo.

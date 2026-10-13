@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  namespace: omniradio
+  name: omniradio-www
+  labels:
+    app: omniradio-www
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: omniradio-www
+  template:
+    metadata:
+      labels:
+        app: omniradio-www
+    spec:
+      imagePullSecrets:
+        - name: ghcr-credentials
+      containers:
+        - name: omniradio-www
+          image: $IMAGE
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 20
