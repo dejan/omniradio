@@ -500,7 +500,7 @@ import { NowPlaying } from "./nowplaying.ts";
   let hover = -1;       // preset under the pointer
   let pointer = null;   // where the pointer last was over the dial, to re-check hover as the dial turns
   const outer = new Map();   // url → { k: how bright its track info outside the dial is (1 → 0), title: the one last shown }
-  const OUTER_IN_MS = 180, OUTER_OUT_MS = 6000, OUTER_FLOOR = 0.12;   // it dims to the floor, never away
+  const OUTER_IN_MS = 180, OUTER_OUT_MS = 6000, OUTER_FLOOR = 0.26;   // it dims to the floor, never away
 
   // The dial only turns when scrolled or dragged up/down; tuning leaves it be.
   let rot = 0, rotV = 0, rotTo = 0, rotAt = 0;
