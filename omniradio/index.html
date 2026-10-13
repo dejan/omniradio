@@ -688,10 +688,8 @@ import { NowPlaying } from "./nowplaying.ts";
       const note = np.methodOf(s.url) === "none" ? "NO TRACK INFO" : "LOOKING UP THE TRACK";
       spaced(note, cy + 18 * S, `${8.5 * S}px ${FONT}`, grey, 1.4, maxW);
     }
-    const foot = status === "stopped" ? (touch.matches ? "TAP TO PLAY" : "SPACE TO PLAY")
-      : status === "error" ? "NO SIGNAL"
-      : status === "loading" ? "TUNING" : "ON AIR";
-    spaced(foot, cy + 56 * S, `${7.5 * S}px ${FONT}`, ink(1, 0.42), 2);
+    if (status === "stopped")
+      spaced(touch.matches ? "TAP TO PLAY" : "SPACE TO PLAY", cy + 56 * S, `${7.5 * S}px ${FONT}`, ink(1, 0.42), 2);
 
     requestAnimationFrame(frame);
   }
