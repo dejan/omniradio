@@ -733,7 +733,9 @@ import { NowPlaying } from "./nowplaying.ts";
     });
     g.restore();
 
-    // Volume: a bright arc along the inner ring for a moment after it changes.
+    // Volume: a bright arc along the inner ring for a moment after it changes, and while the
+    // pointer is on the ring (which is the volume control: drag or scroll it).
+    if (volHover || volDrag) volShownAt = now;
     const volAge = now - volShownAt;
     if (volAge < 1600) {
       const a = Math.min(1, (1600 - volAge) / 300);
@@ -786,6 +788,7 @@ import { NowPlaying } from "./nowplaying.ts";
     const r = canvas.getBoundingClientRect();
     const x = e.clientX - r.left - cx, y = e.clientY - r.top - cy;
     const d = Math.hypot(x, y) / S;
+    if (Math.abs(d - R_IN) < 6) return "volume";
     if (d < R_IN - 4) return "centre";
     if (d > R_BAR + BAR_MAX + 24 || !presets.length) return -1;
     const a = Math.atan2(x, -y) - rot - start(0);
@@ -800,14 +803,18 @@ import { NowPlaying } from "./nowplaying.ts";
     pointer = { clientX: e.clientX, clientY: e.clientY };
     linkHover = linkAt(e)?.id ?? "";
     canvas.title = linkHover ? LINKS[linkHover].title : "";
-    canvas.style.cursor = linkHover || sectorAt(e) !== -1 ? "pointer" : "default";
+    const s = sectorAt(e);
+    volHover = s === "volume";
+    canvas.style.cursor = volDrag ? "grabbing" : volHover ? "grab" : linkHover || s !== -1 ? "pointer" : "default";
+    if (volDrag) setVolume(volumeAt(e));
   });
-  canvas.addEventListener("pointerleave", () => { hover = -1; pointer = null; linkHover = ""; });
+  canvas.addEventListener("pointerleave", () => { hover = -1; pointer = null; linkHover = ""; volHover = false; });
   canvas.addEventListener("click", (e) => {
     if (swiped) { swiped = false; return; }
     const link = linkAt(e);
     if (link) return void window.open(LINKS[link.id].url(encodeURIComponent(titles[current.url])), "_blank", "noopener");
     const s = sectorAt(e);
+    if (s === "volume") return;
     if (s === "centre") return toggle();
     if (s >= 0) pick(s);
   });
@@ -818,7 +825,7 @@ import { NowPlaying } from "./nowplaying.ts";
   // Scrolling up/down turns the dial freely without tuning. A sideways swipe steps one preset:
   // it (and its momentum) fires a stream of wheel events, so after stepping, ignore the rest until
   // the stream goes quiet. A gesture keeps to the axis it started on.
-  let swipe = 0, gestureAxis = "", gestureEnd = 0;
+  let swipe = 0, gestureAxis = "", gestureEnd = 0, volWheel = 0;
   canvas.parentElement.addEventListener("wheel", (e) => {
     e.preventDefault();
     const now = performance.now();
@@ -828,7 +835,11 @@ import { NowPlaying } from "./nowplaying.ts";
       if (Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY)) < 2) return;
       gestureAxis = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? "x" : "y";
     }
-    if (gestureAxis === "y") {
+    if (gestureAxis === "y" && e.target === canvas && sectorAt(e) === "volume") {
+      // Over the volume ring, scrolling turns the volume instead (up is louder).
+      volWheel -= e.deltaY * (e.deltaMode ? 30 : 1) * 0.001;
+      if (Math.abs(volWheel) >= 0.01) { setVolume(volume + volWheel); volWheel = 0; }
+    } else if (gestureAxis === "y") {
       if (e.target === canvas) pointer = { clientX: e.clientX, clientY: e.clientY };
       rotTo += e.deltaY * (e.deltaMode ? 30 : 1) * 0.004;
       if (still.matches) { rot = rotTo; rotV = 0; }
@@ -840,8 +851,29 @@ import { NowPlaying } from "./nowplaying.ts";
   // The same by touch: a sideways swipe steps one preset (finger moving left = a trackpad swipe left),
   // an up/down drag turns the dial. Either way the tap that ends it isn't a click.
   let finger = null, swiped = false;
+  // The inner ring is the volume: press anywhere on it and drag around, full volume at the top.
+  let volHover = false, volDrag = false;
+  /** The volume the pointer's angle stands for, kept from wrapping past the top mid-drag. */
+  function volumeAt(e) {
+    const r = canvas.getBoundingClientRect();
+    const a = Math.atan2(e.clientX - r.left - cx, -(e.clientY - r.top - cy));
+    const v = (a + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2);
+    return Math.abs(v - volume) > 0.5 ? (volume > 0.5 ? 1 : 0) : v;
+  }
   canvas.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "touch") return;
+    if (e.button !== 0 || sectorAt(e) !== "volume") return;
+    volDrag = true; swiped = true;   // the click that ends the drag isn't a tune
+    canvas.setPointerCapture(e.pointerId);
+    canvas.style.cursor = "grabbing";
+    const r = canvas.getBoundingClientRect();
+    const a = Math.atan2(e.clientX - r.left - cx, -(e.clientY - r.top - cy));
+    setVolume((a + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2));
+  });
+  const endVol = () => { volDrag = false; };
+  canvas.addEventListener("pointerup", endVol);
+  canvas.addEventListener("pointercancel", endVol);
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch" || volDrag) return;
     finger = { id: e.pointerId, x: e.clientX, y: e.clientY, lastY: e.clientY, axis: "" };
     swiped = false;
   });
