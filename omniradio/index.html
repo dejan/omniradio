@@ -70,7 +70,7 @@
   header .brand { font-weight: 600; letter-spacing: -0.01em; font-size: 15px; }
 
   /* Themes: a dot in the top right that unfolds into a column of dots, each painted in its theme. */
-  #themes { position: relative; margin: -4px -6px -4px auto; z-index: 5; }
+  #themes { position: relative; margin: -4px -6px -4px 0; z-index: 5; }
   #themes button {
     display: flex; align-items: center; justify-content: flex-end; gap: 9px; background: none; border: 0; padding: 4px 6px;
     font: 11px/1.4 var(--mono); color: var(--faint); cursor: pointer; white-space: nowrap;
@@ -101,6 +101,24 @@
   }
   #themes li button { width: 100%; border-radius: 999px; background: color-mix(in srgb, var(--bg) 85%, transparent); }
   @media (prefers-reduced-motion: reduce) { #themes li, #themes .dot { transition: none; } }
+
+  /* Volume: a speaker left of the theme dot that slides a slider out to its left. */
+  #vol { display: flex; align-items: center; margin: -4px 0 -4px auto; }
+  #volpick { display: flex; background: none; border: 0; padding: 5px 6px; color: var(--muted); cursor: pointer; }
+  #volpick:hover, #vol.open #volpick { color: var(--fg); }
+  #vol .muted { display: none; }
+  #vol.mute .muted { display: inline; }
+  #vol.mute .waves { display: none; }
+  #volume {
+    -webkit-appearance: none; appearance: none; width: 0; height: 18px; margin: 0; padding: 0; background: none; opacity: 0; cursor: pointer;
+    visibility: hidden; transition: width .14s cubic-bezier(.4, 0, 1, 1), opacity .08s linear, visibility 0s .14s;
+  }
+  #vol.open #volume { width: 96px; margin-right: 4px; opacity: 1; visibility: visible; transition: width .18s cubic-bezier(.16, 1, .3, 1), opacity .1s linear; }
+  #volume::-webkit-slider-runnable-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, rgb(var(--accent)) calc(var(--v) * 100%), rgb(var(--ink) / 0.18) 0); }
+  #volume::-moz-range-track { height: 2px; border-radius: 1px; background: linear-gradient(to right, rgb(var(--accent)) calc(var(--v) * 100%), rgb(var(--ink) / 0.18) 0); }
+  #volume::-webkit-slider-thumb { -webkit-appearance: none; width: 10px; height: 10px; margin-top: -4px; border: 0; border-radius: 50%; background: var(--fg); }
+  #volume::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--fg); }
+  @media (prefers-reduced-motion: reduce) { #volume, #vol.open #volume { transition: none; } }
 
   #stage { position: relative; min-height: 0; }
   canvas { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -186,6 +204,12 @@
 <header>
   <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" style="fill: var(--fg)"/><circle cx="12" cy="12" r="2.6" style="fill: var(--bg)"/><g style="stroke: var(--bg)" stroke-width="1.4" stroke-linecap="round"><path d="M12 7.6V5M15.2 8.8l1.9-1.9M16.4 12H19M15.2 15.2l1.4 1.4M12 16.4v2.2M8.8 15.2l-1.9 1.9M7.6 12H4.6M8.8 8.8 7.1 7.1"/></g></svg>
   <span class="brand">Omni Radio</span>
+  <div id="vol">
+    <input id="volume" type="range" min="0" max="1" step="0.01" aria-label="Volume" tabindex="-1">
+    <button id="volpick" aria-expanded="false" aria-controls="volume" title="Volume" aria-label="Volume">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path class="waves" d="M10.5 5.8a3 3 0 0 1 0 4.4M12.4 3.9a5.6 5.6 0 0 1 0 8.2"/><path class="muted" d="m10.5 6 4 4m0-4-4 4"/></svg>
+    </button>
+  </div>
   <div id="themes">
     <button id="themepick" aria-haspopup="true" aria-expanded="false" title="Theme" aria-label="Theme">
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg>
@@ -511,7 +535,6 @@ import { NowPlaying } from "./nowplaying.ts";
     rotV += (60 * (rotTo - rot) - 13 * rotV) * dt;
     rot += rotV * dt;
   }
-  let volShownAt = -1e9;
 
   // When the radio stops, the bars ease down to rest instead of snapping there.
   const FADE_MS = 900;
@@ -740,32 +763,12 @@ import { NowPlaying } from "./nowplaying.ts";
     });
     g.restore();
 
-    // Volume: a bright arc along the inner ring for a moment after it changes, and while the
-    // pointer is on the ring (which is the volume control: drag or scroll it).
-    if (volHover || volDrag) volShownAt = now;
-    const volAge = now - volShownAt;
-    if (volAge < 1600) {
-      const a = Math.min(1, (1600 - volAge) / 300);
-      g.beginPath(); g.arc(cx, cy, R_IN * S, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * volume);
-      if (pal.rainbow) {
-        // Rainbow themes: the arc runs through the hues it sweeps (the whole palette at 100%),
-        // grey when quiet and fully saturated when loud.
-        const grad = g.createConicGradient(-Math.PI / 2, cx, cy);
-        for (let i = 0; i <= 24; i++) {
-          const at = (Math.PI * 2 * volume * i) / 24;
-          grad.addColorStop((volume * i) / 24, ink(0.9 * a, 1, tint(at, pal.accent, 0.9 * volume)));
-        }
-        g.strokeStyle = grad;
-      } else g.strokeStyle = accent(0.9 * a, 1);
-      g.lineWidth = 2.4; g.stroke();
-    }
-
     // --- centre: the station that's on ---------------------------------------
     const maxW = R_IN * 1.6 * S;
     const grey = ink(1, 0.66);
     const s = current;
     const [artist, song] = titles[s.url] ? splitTitle(titles[s.url]) : ["", ""];
-    const top = volAge < 1600 ? `VOLUME ${Math.round(volume * 100)}` : countryName(s).toUpperCase();
+    const top = countryName(s).toUpperCase();
     spaced(top, cy - 46 * S, `300 ${10 * S}px ${FONT}`, grey, 2, maxW);
     spaced(s.name, cy - 16 * S, `200 ${22 * S}px ${FONT}`, ink(1), 0, maxW);
     if (song) {
@@ -795,7 +798,6 @@ import { NowPlaying } from "./nowplaying.ts";
     const r = canvas.getBoundingClientRect();
     const x = e.clientX - r.left - cx, y = e.clientY - r.top - cy;
     const d = Math.hypot(x, y) / S;
-    if (Math.abs(d - R_IN) < 6) return "volume";
     if (d < R_IN - 4) return "centre";
     if (d > R_BAR + BAR_MAX + 24 || !presets.length) return -1;
     const a = Math.atan2(x, -y) - rot - start(0);
@@ -811,18 +813,15 @@ import { NowPlaying } from "./nowplaying.ts";
     linkHover = linkAt(e)?.id ?? "";
     canvas.title = linkHover ? LINKS[linkHover].title : "";
     const s = sectorAt(e);
-    volHover = s === "volume";
-    canvas.style.cursor = volDrag ? "grabbing" : volHover ? "grab" : linkHover || s !== -1 ? "pointer" : "default";
-    if (volDrag) setVolume(volumeAt(e));
+    canvas.style.cursor = linkHover || s !== -1 ? "pointer" : "default";
   });
-  canvas.addEventListener("pointerleave", () => { hover = -1; pointer = null; linkHover = ""; volHover = false; });
+  canvas.addEventListener("pointerleave", () => { hover = -1; pointer = null; linkHover = ""; });
   canvas.addEventListener("click", (e) => {
     if (swiped) { swiped = false; return; }
     const link = linkAt(e);
     if (link?.id === "copy") return void navigator.clipboard?.writeText(titles[current.url]).then(() => (copiedAt = performance.now()));
     if (link) return void window.open(LINKS[link.id].url(encodeURIComponent(titles[current.url])), "_blank", "noopener");
     const s = sectorAt(e);
-    if (s === "volume") return;
     if (s === "centre") return toggle();
     if (s >= 0) pick(s);
   });
@@ -833,7 +832,7 @@ import { NowPlaying } from "./nowplaying.ts";
   // Scrolling up/down turns the dial freely without tuning. A sideways swipe steps one preset:
   // it (and its momentum) fires a stream of wheel events, so after stepping, ignore the rest until
   // the stream goes quiet. A gesture keeps to the axis it started on.
-  let swipe = 0, gestureAxis = "", gestureEnd = 0, volWheel = 0;
+  let swipe = 0, gestureAxis = "", gestureEnd = 0;
   canvas.parentElement.addEventListener("wheel", (e) => {
     e.preventDefault();
     const now = performance.now();
@@ -843,11 +842,7 @@ import { NowPlaying } from "./nowplaying.ts";
       if (Math.max(Math.abs(e.deltaX), Math.abs(e.deltaY)) < 2) return;
       gestureAxis = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? "x" : "y";
     }
-    if (gestureAxis === "y" && e.target === canvas && sectorAt(e) === "volume") {
-      // Over the volume ring, scrolling turns the volume instead (up is louder).
-      volWheel -= e.deltaY * (e.deltaMode ? 30 : 1) * 0.001;
-      if (Math.abs(volWheel) >= 0.01) { setVolume(volume + volWheel); volWheel = 0; }
-    } else if (gestureAxis === "y") {
+    if (gestureAxis === "y") {
       if (e.target === canvas) pointer = { clientX: e.clientX, clientY: e.clientY };
       rotTo += e.deltaY * (e.deltaMode ? 30 : 1) * 0.004;
       if (still.matches) { rot = rotTo; rotV = 0; }
@@ -859,29 +854,8 @@ import { NowPlaying } from "./nowplaying.ts";
   // The same by touch: a sideways swipe steps one preset (finger moving left = a trackpad swipe left),
   // an up/down drag turns the dial. Either way the tap that ends it isn't a click.
   let finger = null, swiped = false;
-  // The inner ring is the volume: press anywhere on it and drag around, full volume at the top.
-  let volHover = false, volDrag = false;
-  /** The volume the pointer's angle stands for, kept from wrapping past the top mid-drag. */
-  function volumeAt(e) {
-    const r = canvas.getBoundingClientRect();
-    const a = Math.atan2(e.clientX - r.left - cx, -(e.clientY - r.top - cy));
-    const v = (a + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2);
-    return Math.abs(v - volume) > 0.5 ? (volume > 0.5 ? 1 : 0) : v;
-  }
   canvas.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || sectorAt(e) !== "volume") return;
-    volDrag = true; swiped = true;   // the click that ends the drag isn't a tune
-    canvas.setPointerCapture(e.pointerId);
-    canvas.style.cursor = "grabbing";
-    const r = canvas.getBoundingClientRect();
-    const a = Math.atan2(e.clientX - r.left - cx, -(e.clientY - r.top - cy));
-    setVolume((a + Math.PI * 2) % (Math.PI * 2) / (Math.PI * 2));
-  });
-  const endVol = () => { volDrag = false; };
-  canvas.addEventListener("pointerup", endVol);
-  canvas.addEventListener("pointercancel", endVol);
-  canvas.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "touch" || volDrag) return;
+    if (e.pointerType !== "touch") return;
     finger = { id: e.pointerId, x: e.clientX, y: e.clientY, lastY: e.clientY, axis: "" };
     swiped = false;
   });
@@ -909,9 +883,45 @@ import { NowPlaying } from "./nowplaying.ts";
   function setVolume(v) {
     volume = Math.round(Math.min(1, Math.max(0, v)) * 100) / 100;
     radio.setVolume(volume);
-    volShownAt = performance.now();
+    showVolume();
     persist();
   }
+
+  // Volume — the speaker in the header unfolds a slider to its left. The arrow keys turn it too,
+  // and show it for a moment if it was folded.
+  const vol = document.getElementById("vol");
+  const volPick = document.getElementById("volpick");
+  const volSlider = document.getElementById("volume");
+  let volPeek = 0, volWheel = 0;
+  /** Unfolds the slider, or folds it back into the speaker. */
+  function volOpen(on) {
+    clearTimeout(volPeek); volPeek = 0;
+    vol.classList.toggle("open", on);
+    volPick.setAttribute("aria-expanded", on);
+    volSlider.tabIndex = on ? 0 : -1;
+  }
+  function showVolume() {
+    volSlider.value = volume;
+    vol.style.setProperty("--v", volume);
+    vol.classList.toggle("mute", volume === 0);
+    if (document.activeElement === volSlider || volPick.getAttribute("aria-expanded") === "true") return;
+    vol.classList.add("open");
+    clearTimeout(volPeek);
+    volPeek = setTimeout(() => vol.classList.remove("open"), 1600);
+  }
+  volPick.addEventListener("click", () => volOpen(volPick.getAttribute("aria-expanded") !== "true"));
+  volSlider.addEventListener("input", () => setVolume(+volSlider.value));
+  // Scrolling over the speaker or slider turns the volume (up is louder).
+  vol.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    volWheel -= e.deltaY * (e.deltaMode ? 30 : 1) * 0.001;
+    if (Math.abs(volWheel) >= 0.01) { setVolume(volume + volWheel); volWheel = 0; }
+  }, { passive: false });
+  document.addEventListener("pointerdown", (e) => { if (!vol.contains(e.target)) volOpen(false); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") volOpen(false); });
+  volSlider.value = volume;
+  vol.style.setProperty("--v", volume);
+  vol.classList.toggle("mute", volume === 0);
 
   const panel = document.getElementById("panel");
   const foldBtn = document.getElementById("fold");
@@ -950,7 +960,7 @@ import { NowPlaying } from "./nowplaying.ts";
 
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") return searching(false);
-    if (e.target === q || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target === q || e.target === volSlider || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === " ") { e.preventDefault(); toggle(); }
     else if (e.key === "ArrowRight") step(1);
     else if (e.key === "ArrowLeft") step(-1);
