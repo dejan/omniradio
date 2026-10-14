@@ -592,7 +592,7 @@ import { NowPlaying } from "./nowplaying.ts";
 
   const pad = (n) => String(n).padStart(2, "0");
 
-  // Spotify and YouTube, for looking up the song that's on: each a 24×24 mark with the
+  // Spotify and YouTube, for looking up the song that's on, and a copy of its title: each a 24×24 mark with the
   // background cut back into it, drawn under the song where "space to play" sits when stopped.
   const youtubeMark = new Path2D(); youtubeMark.roundRect(1, 4.5, 22, 15, 4.5);
   const LINKS = {
@@ -601,12 +601,19 @@ import { NowPlaying } from "./nowplaying.ts";
       cut: new Path2D("M6.5 9.2c3.8-1.1 8-.8 11.2 1M7 12.6c3.2-.9 6.6-.6 9.3.9M7.6 15.8c2.5-.7 5-.5 7.2.7"), stroked: true },
     youtube: { title: "Search on YouTube", url: (q) => `https://www.youtube.com/results?search_query=${q}`,
       mark: youtubeMark, cut: new Path2D("M10 8.8v6.4l5.5-3.2z") },
+    copy: { title: "Copy track info",
+      mark: new Path2D("M5.5 2h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3zM10.5 7h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z"),
+      cut: new Path2D("M10.5 7h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z"), stroked: true },
   };
+  // After a copy, the copy mark turns into a tick for a moment.
+  const COPIED = { mark: new Path2D("M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22z"), cut: new Path2D("M7 12.3l3.3 3.2L17 8.8"), stroked: true };
+  let copiedAt = -Infinity;
   const LINK_SIZE = 15, LINK_GAP = 12;
   let links = [];        // where the links are drawn this frame: { id, x, y }
   let linkHover = "";    // the one under the pointer
   function drawLink({ id, x, y }) {
-    const k = (LINK_SIZE * S) / 24, l = LINKS[id];
+    const k = (LINK_SIZE * S) / 24;
+    const l = id === "copy" && performance.now() - copiedAt < 1200 ? COPIED : LINKS[id];
     g.save(); g.translate(x - 12 * k, y - 12 * k); g.scale(k, k);
     g.fillStyle = ink(1, id === linkHover ? 0.91 : 0.5); g.fill(l.mark);
     g.fillStyle = g.strokeStyle = `rgb(${pal.bg})`;
@@ -773,7 +780,7 @@ import { NowPlaying } from "./nowplaying.ts";
     }
     if (status === "stopped")
       spaced(touch.matches ? "TAP TO PLAY" : "SPACE TO PLAY", cy + 56 * S, `${7.5 * S}px ${FONT}`, ink(1, 0.42), 2);
-    links = isLive && song && isTrack(titles[s.url], s) ? Object.keys(LINKS).map((id, i) => ({ id, x: cx + (i - 0.5) * (LINK_SIZE + LINK_GAP) * S, y: cy + 56 * S })) : [];
+    links = isLive && song && isTrack(titles[s.url], s) ? Object.keys(LINKS).map((id, i, ids) => ({ id, x: cx + (i - (ids.length - 1) / 2) * (LINK_SIZE + LINK_GAP) * S, y: cy + 56 * S })) : [];
     if (!links.some((l) => l.id === linkHover)) linkHover = "";
     links.forEach(drawLink);
 
@@ -812,6 +819,7 @@ import { NowPlaying } from "./nowplaying.ts";
   canvas.addEventListener("click", (e) => {
     if (swiped) { swiped = false; return; }
     const link = linkAt(e);
+    if (link?.id === "copy") return void navigator.clipboard?.writeText(titles[current.url]).then(() => (copiedAt = performance.now()));
     if (link) return void window.open(LINKS[link.id].url(encodeURIComponent(titles[current.url])), "_blank", "noopener");
     const s = sectorAt(e);
     if (s === "volume") return;
