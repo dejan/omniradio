@@ -4,7 +4,7 @@ FROM oven/bun:1 AS build
 WORKDIR /app
 COPY . .
 RUN mkdir dist \
- && cp -r index.html stations.json sw.js favicon.svg og.png manifest.webmanifest icons dist/ \
+ && cp -r index.html stations.json sw.js favicon.svg og.png manifest.webmanifest icons vendor dist/ \
  && bun build nowplaying.ts --no-bundle --outfile=dist/nowplaying.ts
 
 FROM public.ecr.aws/nginx/nginx:1.29-alpine

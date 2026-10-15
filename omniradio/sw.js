@@ -1,8 +1,8 @@
 // Keeps the app shell so the installed app opens offline. Same-origin GETs only, network
 // first so a deploy shows up on the next load; streams and track-info requests go to other
 // origins and are left alone.
-const CACHE = "omniradio-v1";
-const SHELL = ["./", "nowplaying.ts", "stations.json", "favicon.svg", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+const CACHE = "omniradio-v2";
+const SHELL = ["./", "nowplaying.ts", "vendor/cuelume.js", "stations.json", "favicon.svg", "manifest.webmanifest", "icons/icon.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
