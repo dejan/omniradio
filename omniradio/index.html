@@ -190,19 +190,22 @@
     #panel .head > h2 { display: none; }
   }
 
-  /* Much wider than tall (16:9 and wider): the panel moves beside the dial as a full-height
+  /* Much wider than tall (3:2 and wider): the panel moves beside the dial as a full-height
      column, recently played above stations, and folds away sideways. */
-  @media (min-aspect-ratio: 16/9) {
+  @media (min-aspect-ratio: 3/2) {
     body { grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; }
     #panel {
       grid-column: 2; grid-row: 1 / -1;
-      grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: auto; width: clamp(240px, 36vw, 360px);
+      --column: clamp(306px, 46vw, 459px);
+      grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: auto; width: var(--column);
       border-top: 0; border-left: 1px solid var(--line); transition: width .32s var(--spring), border-color .3s ease;
     }
     #panel.collapsed { height: auto; width: 0; border-left-color: transparent; transition: width .16s ease, border-color .3s ease; }
     @media (prefers-reduced-motion: reduce) { #panel, #panel.collapsed { transition: none; } }
     /* Sections keep their width as the panel opens, and stretch with the overshoot. */
-    #panel > section { min-width: clamp(240px, 36vw, 360px); }
+    #panel > section { min-width: var(--column); }
+    /* Headings drop 3px to sit level with the volume and theme icons in the header. */
+    #panel > section { padding-top: 11px; }
     #panel > section + section { border-left: 0; border-top: 1px solid var(--line); }
     #panel[data-show] > :is(#history, #stations) { display: flex; }
     #panel .tab { display: none; }
