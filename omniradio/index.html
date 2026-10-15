@@ -171,6 +171,8 @@
   #history .t { color: var(--faint); }
   #history .what { overflow: hidden; text-overflow: ellipsis; }
   #history .on { color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
+  #history button.on { background: none; border: 0; padding: 0; font: inherit; cursor: pointer; text-align: left; }
+  #history button.on:hover { color: var(--fg); }
   #history li.empty { color: var(--faint); }
 
   @media (max-width: 720px) {
@@ -1040,10 +1042,16 @@ import { NowPlaying } from "./nowplaying.ts";
     played.innerHTML = history.map((h) => {
       const d = new Date(h.at);
       return `<li><span class="t">${pad(d.getHours())}:${pad(d.getMinutes())}</span>
-        <span class="what">${esc(h.title)}</span><span class="on">· ${esc(h.station)}</span></li>`;
+        <span class="what">${esc(h.title)}</span>${byUrl.has(h.url)
+          ? `<button class="on" data-url="${esc(h.url)}" title="Tune in">· ${esc(h.station)}</button>`
+          : `<span class="on">· ${esc(h.station)}</span>`}</li>`;
     }).join("");
   }
   renderHistory();
+  played.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-url]"); if (!b) return;
+    choose(byUrl.get(b.dataset.url));
+  });
 
   function updateMediaSession() {
     noteTitle();
