@@ -890,7 +890,7 @@ import("./vendor/cuelume.js").then((m) => {
   canvas.addEventListener("click", (e) => {
     if (swiped) { swiped = false; return; }
     const link = linkAt(e);
-    if (link?.id === "copy") return void navigator.clipboard?.writeText(titles[current.url]).then(() => { copiedAt = performance.now(); cue.play("success"); });
+    if (link?.id === "copy") return void navigator.clipboard?.writeText(titles[current.url]).then(() => { copiedAt = performance.now(); cue.play("success"); toast("Copied"); });
     if (link) cue.play("tap");
     if (link) return void window.open(LINKS[link.id].url(encodeURIComponent(titles[current.url])), "_blank", "noopener");
     const s = sectorAt(e);
