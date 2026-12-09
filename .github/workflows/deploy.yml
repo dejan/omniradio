@@ -22,9 +22,7 @@ jobs:
       contents: read
       packages: write
     env:
-      # Pinned to the omniradio org's package, which predates the repo moving to dejan/omniradio:
-      # packages don't follow a repo, so the owner can't come from github.repository_owner.
-      IMAGE: ghcr.io/omniradio/omniradio-minimal:${{ github.sha }}
+      IMAGE: ghcr.io/dejan/omniradio:${{ github.sha }}
     defaults:
       run:
         working-directory: omniradio
