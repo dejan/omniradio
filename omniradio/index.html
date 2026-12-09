@@ -177,9 +177,26 @@
   #history .t { color: var(--faint); }
   #history .what { overflow: hidden; text-overflow: ellipsis; }
   #history .on { color: var(--faint); overflow: hidden; text-overflow: ellipsis; }
-  /* A row whose station is still listed is a button that tunes it in; hovering lights up only the station. */
-  #history li > button { display: flex; gap: 12px; flex: 1; min-width: 0; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
-  #history li > button:hover .on { color: var(--fg); }
+  /* The song opens its row's links (Spotify, YouTube, copy); the station, while it's still listed, tunes it in. */
+  #history li > button, #history .on { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; }
+  #history .song { display: flex; gap: 12px; min-width: 0; flex: 0 3 auto; cursor: pointer; }
+  #history .song:hover .what, #history li.open .what { color: var(--fg); }
+  #history button.on { cursor: pointer; }
+  #history .on { flex: 0 1 auto; min-width: 4ch; color: var(--faint); }
+  #history button.on:hover { color: var(--fg); }
+  #history li.open { background: rgb(var(--ink) / 0.06); }
+  #history .acts { display: flex; align-items: center; gap: 2px; margin: 0 -4px 0 auto; flex: none; }
+  #history .acts > * {
+    display: grid; place-items: center; width: 21px; height: 21px; padding: 0; border: 0; border-radius: 5px; background: none;
+    color: var(--muted); cursor: pointer; animation: act-in .34s var(--spring) both; animation-delay: calc(var(--i) * 45ms);
+  }
+  #history .acts > *:hover { color: var(--fg); background: rgb(var(--ink) / 0.08); }
+  #history .acts svg { display: block; }
+  #history .acts .cut { color: color-mix(in srgb, var(--fg) 6%, var(--bg)); }
+  #history .acts > *:hover .cut { color: color-mix(in srgb, var(--fg) 14%, var(--bg)); }
+  #history .acts.still > * { animation: none; }
+  @keyframes act-in { from { opacity: 0; transform: translateX(10px) scale(.6); } }
+  @media (prefers-reduced-motion: reduce) { #history .acts > * { animation: none; } }
   #history li.empty { color: var(--faint); }
 
   @media (max-width: 720px) {
@@ -666,19 +683,24 @@ import("./vendor/cuelume.js").then((m) => {
 
   // Spotify and YouTube, for looking up the song that's on, and a copy of its title: each a 24×24 mark with the
   // background cut back into it, drawn under the song where "space to play" sits when stopped.
-  const youtubeMark = new Path2D(); youtubeMark.roundRect(1, 4.5, 22, 15, 4.5);
+  // The marks' outlines are kept as path data, so the recently played list can draw the same ones as SVG.
+  const MARKS = {
+    spotify: { mark: "M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22z",
+      cut: "M6.5 9.2c3.8-1.1 8-.8 11.2 1M7 12.6c3.2-.9 6.6-.6 9.3.9M7.6 15.8c2.5-.7 5-.5 7.2.7", stroked: true },
+    youtube: { mark: "M5.5 4.5h13a4.5 4.5 0 0 1 4.5 4.5v6a4.5 4.5 0 0 1-4.5 4.5h-13A4.5 4.5 0 0 1 1 15V9a4.5 4.5 0 0 1 4.5-4.5z",
+      cut: "M10 8.8v6.4l5.5-3.2z" },
+    copy: { mark: "M5.5 2h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3zM10.5 7h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z",
+      cut: "M10.5 7h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z", stroked: true },
+    copied: { mark: "M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22z", cut: "M7 12.3l3.3 3.2L17 8.8", stroked: true },
+  };
+  const toPaths = (m) => ({ mark: new Path2D(m.mark), cut: new Path2D(m.cut), stroked: m.stroked });
   const LINKS = {
-    spotify: { title: "Search on Spotify", url: (q) => `https://open.spotify.com/search/${q}`,
-      mark: new Path2D("M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22z"),
-      cut: new Path2D("M6.5 9.2c3.8-1.1 8-.8 11.2 1M7 12.6c3.2-.9 6.6-.6 9.3.9M7.6 15.8c2.5-.7 5-.5 7.2.7"), stroked: true },
-    youtube: { title: "Search on YouTube", url: (q) => `https://www.youtube.com/results?search_query=${q}`,
-      mark: youtubeMark, cut: new Path2D("M10 8.8v6.4l5.5-3.2z") },
-    copy: { title: "Copy track info",
-      mark: new Path2D("M5.5 2h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3zM10.5 7h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z"),
-      cut: new Path2D("M10.5 7h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z"), stroked: true },
+    spotify: { title: "Search on Spotify", url: (q) => `https://open.spotify.com/search/${q}`, ...toPaths(MARKS.spotify) },
+    youtube: { title: "Search on YouTube", url: (q) => `https://www.youtube.com/results?search_query=${q}`, ...toPaths(MARKS.youtube) },
+    copy: { title: "Copy track info", ...toPaths(MARKS.copy) },
   };
   // After a copy, the copy mark turns into a tick for a moment.
-  const COPIED = { mark: new Path2D("M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22z"), cut: new Path2D("M7 12.3l3.3 3.2L17 8.8"), stroked: true };
+  const COPIED = toPaths(MARKS.copied);
   let copiedAt = -Infinity;
   const LINK_SIZE = 15, LINK_GAP = 12;
   let links = [];        // where the links are drawn this frame: { id, x, y }
@@ -1095,19 +1117,54 @@ import("./vendor/cuelume.js").then((m) => {
   });
 
   const played = document.getElementById("played");
+  let openAt = null;   // the row whose links are showing, by when it was heard
+  const icon = (m) => `<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="${m.mark}" fill="currentColor"/>` +
+    (m.stroked ? `<path class="cut" d="${m.cut}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>`
+      : `<path class="cut" d="${m.cut}" fill="currentColor"/>`) + `</svg>`;
+  /** Spotify, YouTube and copy for a song, each coming in a beat after the one before (unless `still`). */
+  function acts(h, still) {
+    const q = encodeURIComponent(h.title);
+    const a = (id, i) => `<a href="${esc(LINKS[id].url(q))}" target="_blank" rel="noopener" style="--i:${i}" data-cuelume-tap title="${LINKS[id].title}" aria-label="${LINKS[id].title}">${icon(MARKS[id])}</a>`;
+    return `<span class="acts${still ? " still" : ""}">${a("spotify", 0)}${a("youtube", 1)}` +
+      `<button class="copy" style="--i:2" title="${LINKS.copy.title}" aria-label="${LINKS.copy.title}">${icon(MARKS.copy)}</button></span>`;
+  }
   function renderHistory() {
     if (!history.length) { played.innerHTML = `<li class="empty">Song titles you hear show up here.</li>`; return; }
     played.innerHTML = history.map((h) => {
       const d = new Date(h.at);
-      const row = `<span class="t">${pad(d.getHours())}:${pad(d.getMinutes())}</span>
-        <span class="what">${esc(h.title)}</span><span class="on">· ${esc(h.station)}</span>`;
-      return `<li>${byUrl.has(h.url) ? `<button data-url="${esc(h.url)}" data-cuelume-tap title="Tune in to ${esc(h.station)}">${row}</button>` : row}</li>`;
+      const open = h.at === openAt;
+      const station = byUrl.has(h.url)
+        ? `<button class="on" data-url="${esc(h.url)}" data-cuelume-tap title="Tune in to ${esc(h.station)}">· ${esc(h.station)}</button>`
+        : `<span class="on">· ${esc(h.station)}</span>`;
+      return `<li data-at="${h.at}"${open ? ` class="open"` : ""}>
+        <button class="song" aria-expanded="${open}" data-cuelume-toggle title="Find this song"><span class="t">${pad(d.getHours())}:${pad(d.getMinutes())}</span>
+        <span class="what">${esc(h.title)}</span></button>${station}${open ? acts(h, true) : ""}</li>`;
     }).join("");
   }
   renderHistory();
   played.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-url]"); if (!b) return;
-    choose(byUrl.get(b.dataset.url));
+    const tune = e.target.closest("button[data-url]");
+    if (tune) return void choose(byUrl.get(tune.dataset.url));
+    const li = e.target.closest("li[data-at]"); if (!li) return;
+    const h = history.find((x) => x.at === +li.dataset.at); if (!h) return;
+    const copy = e.target.closest("button.copy");
+    if (copy) {
+      navigator.clipboard?.writeText(h.title).then(() => {
+        cue.play("success"); toast("Copied");
+        copy.innerHTML = icon(MARKS.copied);
+        setTimeout(() => { if (copy.isConnected) copy.innerHTML = icon(MARKS.copy); }, 1200);
+      });
+      return;
+    }
+    if (!e.target.closest("button.song")) return;
+    // One row open at a time: close the one that was, then open this one unless it was the one closed.
+    const was = played.querySelector("li.open");
+    if (was) { was.classList.remove("open"); was.querySelector(".acts")?.remove(); was.querySelector(".song").setAttribute("aria-expanded", "false"); }
+    if (was === li) { openAt = null; return; }
+    openAt = h.at;
+    li.classList.add("open");
+    li.querySelector(".song").setAttribute("aria-expanded", "true");
+    li.insertAdjacentHTML("beforeend", acts(h, false));
   });
 
   function updateMediaSession() {
