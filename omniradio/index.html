@@ -171,7 +171,7 @@
   }
   #stations input:focus { border-color: rgb(var(--ink) / 0.3); }
 
-  #history ol { list-style: none; margin: 0 -6px; padding: 0; font: 12px/1.75 var(--mono); overflow-y: auto; flex: 1; min-height: 0; }
+  #history ol { list-style: none; margin: 0 -6px; padding: 0; font: 12px/1.75 var(--mono); overflow-y: auto; overflow-x: hidden;   /* the links slide in from past the right edge */ flex: 1; min-height: 0; }
   #history li { display: flex; gap: 12px; padding: 0 6px; border-radius: 4px; color: var(--muted); white-space: nowrap; }
   #history li:first-child { color: var(--fg); }
   #history .t { color: var(--faint); }
