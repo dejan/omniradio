@@ -1224,7 +1224,7 @@ import("./vendor/cuelume.js").then((m) => {
       title: song || current.name,
       artist: t ? (artist ? `${artist} · ${current.name}` : current.name) : countryName(current),
       album: "Omni Radio",
-      artwork: current.logo ? [{ src: current.logo }] : [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }],
+      artwork: [{ src: "icons/icon-512.png", sizes: "512x512", type: "image/png" }],
     });
     navigator.mediaSession.playbackState = live() ? "playing" : "paused";
   }
