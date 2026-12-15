@@ -14,9 +14,11 @@
   <sub><a href="media/omni-radio-ad.mp4">Watch the ad with sound</a></sub>
 </p>
 
-Five stations sit around a dial.
-Turn the dial to change station, see the song that's on, and find it again
-later. It runs in the browser and installs as an app. No account needed.
+Remember turning a radio dial until something good came on? This is that,
+for radio stations from all over the world. Keep your five favourites on the
+dial and flick between them. When a song grabs you, it's already in your list,
+so you can look it up later. It runs in any browser and installs like an app,
+and there's nothing to sign up for.
 
 ## Highlights
 
