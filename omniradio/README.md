@@ -18,6 +18,9 @@ way out), so any static host works once that file is built to JS.
   picked in the station browser takes the place of the preset that's on; one that's on
   another preset swaps places with it. Presets, volume and the last five songs heard are
   kept in localStorage.
+- **Play time**: the page counts how long each station has actually played (by stream URL,
+  in localStorage under `omniradio.plays`). The toggle next to the station search sorts the
+  list A–Z or by play time, most played first, with each station's hours beside it.
 - **Spectrum**: stations that allow cross-origin reads play through a Web Audio analyser,
   so the bars are the real audio (lows in the middle of the segment, highs at its edges).
   The rest play through a plain `<audio>` element the page can't read, with a simulated
