@@ -115,7 +115,7 @@ Any static host works once `nowplaying.ts` is built to JS.
   Chrome.
 - **The ad.** The middle of the ad is footage of the real app in Cobalt, filmed
   in headless Chrome at 9:16 with a stepped clock and stand-in streams and song
-  titles. `media/omni-radio-ad.html` adds the intro, captions, keys and end
+  titles; the bars are driven by the ad's own soundtrack. `media/omni-radio-ad.html` adds the intro, captions, keys and end
   card around it, and `renderWithApp(t, frame)` draws each frame for the video.
   Opened on its own, it plays a drawn version of the dial instead.
 
