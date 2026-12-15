@@ -10,8 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="media/omni-radio-ad.mp4"><img src="media/omni-radio-ad.gif" width="300" alt="Omni Radio ad: the dial builds itself, tunes from station to station and ends on omniradio.app"></a><br>
-  <sub><a href="media/omni-radio-ad.mp4">Watch the ad with sound</a></sub>
+  <a href="media/omni-radio-ad.mp4"><img src="media/omni-radio-ad.gif" width="300" alt="Omni Radio ad: the dial builds itself, tunes from station to station and ends on omniradio.app"></a>
 </p>
 
 Remember turning a radio dial until something good came on? This is that,
