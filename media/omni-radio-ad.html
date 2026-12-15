@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Omni Radio – motion ad</title>
+<style>
+  html,body{margin:0;height:100%;background:#111;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  canvas{height:100vh;max-width:100vw;aspect-ratio:9/16;display:block}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script>
+const W = 1080, H = 1920, DUR = 15;
+const BLUE = '#2E40F5';
+const SANS = '"Inter Display","Inter",system-ui,sans-serif';
+const BODY = '"Inter",system-ui,sans-serif';
+const MONO = '"DejaVu Sans Mono","Menlo","Consolas",monospace';
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOut = k => 1 - Math.pow(1 - k, 3);
+const eInOut = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eBack = k => { const c = 1.70158, c3 = c + 1; return 1 + c3 * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+const eExpo = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
+function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+const D2R = Math.PI / 180;
+
+// window fade: in over [a, a+fi], out over [b-fo, b]
+function win(t, a, b, fi = .4, fo = .4) { return Math.min(prog(t, a, a + fi), 1 - prog(t, b - fo, b)); }
+
+// ---------- static layers (drawn once) ----------
+const grain = document.createElement('canvas'); grain.width = grain.height = 256;
+{ const g = grain.getContext('2d'), id = g.createImageData(256, 256), r = rng(7);
+  for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+  g.putImageData(id, 0, 0); }
+const vign = document.createElement('canvas'); vign.width = W; vign.height = H;
+{ const g = vign.getContext('2d'); const gr = g.createRadialGradient(W / 2, H * .46, 200, W / 2, H * .46, 1250);
+  gr.addColorStop(0, 'rgba(120,135,255,0.18)'); gr.addColorStop(.55, 'rgba(46,64,245,0)'); gr.addColorStop(1, 'rgba(10,16,120,0.55)');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+
+// ---------- data ----------
+const ST = [
+  { name: 'Radio Paradise', short: 'Radio Paradise', country: 'UNITED STATES', artist: 'NENA', song: '99 Luftballons' },
+  { name: 'SomaFM Groove Salad', short: 'SomaFM Groove S…', country: 'UNITED STATES', artist: 'THOMAS LEMMER & OINE', song: 'Drift (Dave Leck Remix)' },
+  { name: 'Jazz24', short: 'Jazz24', country: 'UNITED STATES', artist: 'NANCY WILSON', song: 'Guess Who I Saw Today' },
+  { name: 'Radio Futuro', short: 'Radio Futuro', country: 'CHILE', artist: 'INCUBUS', song: 'Love Hurts' },
+  { name: 'KINK', short: 'KINK', country: 'NETHERLANDS', artist: 'YARD ACT', song: 'New Beginnings' },
+];
+const HISTORY = [
+  ['15:28', 'Nena - 99 Luftballons', 'Radio Paradise'],
+  ['15:24', 'T. Rex - Mambo Sun', 'Radio Paradise'],
+  ['15:22', 'Layup - Who You Share It With', 'Radio Paradise'],
+  ['15:18', 'TUAWKI - Jolene', 'Radio Paradise'],
+  ['15:13', 'Dire Straits - Sultans Of Swing', 'Radio Paradise'],
+  ['15:05', 'Incubus - Love Hurts', 'Radio Futuro'],
+  ['15:02', 'System of a Down - Spiders', 'Radio Futuro'],
+];
+
+// dial position over time (continuous station index)
+function dialPos(t) {
+  let p = 0;
+  p += eInOut(prog(t, 6.55, 7.15));        // → SomaFM
+  p += eInOut(prog(t, 7.55, 8.15));        // → Jazz24
+  p -= 2 * eInOut(prog(t, 8.95, 9.65));    // preset 1 → Radio Paradise
+  return p;
+}
+
+// ---------- text helpers ----------
+function spaced(text, x, y, sp) { // letter-spaced centered text
+  const chars = [...text]; let w = 0; const ws = chars.map(c => { const m = ctx.measureText(c).width; w += m + sp; return m; }); w -= sp;
+  let cx = x - w / 2; ctx.textAlign = 'left';
+  chars.forEach((c, i) => { ctx.fillText(c, cx, y); cx += ws[i] + sp; });
+  ctx.textAlign = 'center';
+}
+function arcText(text, cx, cy, r, ang, sp = 0) {
+  const chars = [...text]; const ws = chars.map(c => ctx.measureText(c).width + sp);
+  const total = ws.reduce((a, b) => a + b, 0) - sp; const top = Math.sin(ang) < 0.12;
+  let acc = 0; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  chars.forEach((c, i) => {
+    const off = (acc + ws[i] / 2 - sp / 2 - total / 2) / r; acc += ws[i];
+    const a = top ? ang + off : ang - off;
+    ctx.save(); ctx.translate(cx + r * Math.cos(a), cy + r * Math.sin(a));
+    ctx.rotate(top ? a + Math.PI / 2 : a - Math.PI / 2); ctx.fillText(c, 0, 0); ctx.restore();
+  });
+  ctx.textBaseline = 'alphabetic';
+}
+// caption with per-word rise
+function caption(text, t, a, b, y, size, opts = {}) {
+  if (t < a || t > b) return;
+  const words = text.split(' ');
+  ctx.font = `${opts.weight || 700} ${size}px ${SANS}`;
+  const space = ctx.measureText(' ').width;
+  const ws = words.map(w => ctx.measureText(w).width);
+  const total = ws.reduce((s, w) => s + w, 0) + space * (words.length - 1);
+  let x = W / 2 - total / 2; ctx.textAlign = 'left';
+  words.forEach((w, i) => {
+    const kin = eOut(prog(t, a + i * .07, a + i * .07 + .55));
+    const kout = eInOut(prog(t, b - .45 + i * .03, b - .05 + i * .03));
+    const alpha = kin * (1 - kout);
+    if (alpha > 0.001) {
+      ctx.save(); ctx.globalAlpha = alpha * (opts.alpha || 1);
+      ctx.fillStyle = opts.color || '#fff';
+      ctx.fillText(w, x, y + (1 - kin) * size * .55 - kout * size * .35);
+      ctx.restore();
+    }
+    x += ws[i] + space;
+  });
+  ctx.textAlign = 'center';
+}
+
+// ---------- icons ----------
+function iconSpotifyLike(x, y, s, a) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = BLUE; ctx.lineCap = 'round';
+  [[.62, .16, -.3], [.48, .13, .05], [.34, .11, .38]].forEach(([w, lw, dy]) => {
+    ctx.lineWidth = s * lw; ctx.beginPath();
+    ctx.moveTo(x - s * w, y + s * dy - s * .05); ctx.quadraticCurveTo(x, y + s * dy - s * .28, x + s * w, y + s * dy + s * .05); ctx.stroke();
+  });
+  ctx.restore();
+}
+function iconPlay(x, y, s, a) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(255,255,255,.55)';
+  const w = s * 2.1, h = s * 1.5, r = s * .45; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2, w, h, r); ctx.fill();
+  ctx.fillStyle = BLUE; ctx.beginPath(); ctx.moveTo(x - s * .3, y - s * .4); ctx.lineTo(x + s * .45, y); ctx.lineTo(x - s * .3, y + s * .4); ctx.fill();
+  ctx.restore();
+}
+function iconCopy(x, y, s, a) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.fillStyle = 'rgba(255,255,255,.55)';
+  ctx.beginPath(); ctx.roundRect(x - s * .85, y - s * .85, s * 1.2, s * 1.2, s * .2); ctx.fill();
+  ctx.strokeStyle = BLUE; ctx.lineWidth = s * .22; ctx.beginPath(); ctx.roundRect(x - s * .35, y - s * .35, s * 1.2, s * 1.2, s * .2); ctx.stroke(); ctx.fill();
+  ctx.restore();
+}
+function logoMark(x, y, r, spin, a) {
+  ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+  ctx.rotate(spin); ctx.strokeStyle = BLUE; ctx.lineCap = 'round'; ctx.lineWidth = r * .11;
+  for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2; ctx.beginPath();
+    ctx.moveTo(Math.cos(an) * r * .3, Math.sin(an) * r * .3); ctx.lineTo(Math.cos(an) * r * .68, Math.sin(an) * r * .68); ctx.stroke(); }
+  ctx.fillStyle = BLUE; ctx.beginPath(); ctx.arc(0, 0, r * .17, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+// ---------- the dial ----------
+// build: 0..1 assembly progress; pos: continuous station index; t: time for spectrum
+function drawDial(t, cx, cy, sc, build, pos, alpha) {
+  if (alpha <= 0.001) return;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, cy); ctx.scale(sc, sc);
+  const RI = 252, RB = 325, RS = 340;
+  const kRing = eInOut(prog(build, 0, .45));
+  const kBars = eOut(prog(build, .25, .8));
+  const kText = eOut(prog(build, .45, 1));
+  const step = 72 * D2R;
+  const rot = -pos * step;
+  const act = ((Math.round(pos) % 5) + 5) % 5;
+  const frac = pos - Math.round(pos);
+
+  // spectrum bars around the ring
+  const N = 132;
+  for (let i = 0; i < N; i++) {
+    const a = -Math.PI / 2 + (i / N) * Math.PI * 2;
+    const dTop = Math.abs(Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2)));
+    const appear = clamp((kBars * 1.25 - dTop / Math.PI) * 3);
+    if (appear <= 0) continue;
+    const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * (112 / 60) / 2)), 6);
+    const wob = .5 + .5 * Math.sin(t * 7.3 + i * 1.7) * Math.sin(t * 3.1 + i * .43) + .25 * Math.sin(t * 11 + i * 2.9);
+    const top = Math.max(0, 1 - dTop / (58 * D2R));
+    const len = (7 + 14 * clamp(wob) + top * (70 + 55 * clamp(wob) + 30 * beat)) * appear;
+    const light = 0.35 + 0.55 * top * (.5 + .5 * Math.sin(i * 2.3 + t * 2));
+    ctx.strokeStyle = `rgba(${Math.round(lerp(150, 255, light))},${Math.round(lerp(165, 255, light))},255,${0.5 + .5 * top})`;
+    ctx.lineWidth = top > .05 ? 9 : 8; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(Math.cos(a) * RS, Math.sin(a) * RS); ctx.lineTo(Math.cos(a) * (RS + len), Math.sin(a) * (RS + len)); ctx.stroke();
+  }
+
+  // rings
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(190,200,255,.55)';
+  ctx.beginPath(); ctx.arc(0, 0, RI, -Math.PI / 2 - Math.PI * kRing, -Math.PI / 2 + Math.PI * kRing); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, RB, -Math.PI / 2 + Math.PI * kRing, -Math.PI / 2 - Math.PI * kRing, true); ctx.stroke();
+
+  // segment dividers + names (rotate with pos)
+  for (let i = 0; i < 5; i++) {
+    const b = -Math.PI / 2 + (i - .5) * step + rot;
+    ctx.save(); ctx.globalAlpha *= kText * .8; ctx.strokeStyle = 'rgba(190,200,255,.5)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(Math.cos(b) * RI, Math.sin(b) * RI); ctx.lineTo(Math.cos(b) * RB, Math.sin(b) * RB); ctx.stroke(); ctx.restore();
+  }
+  for (let i = 0; i < 5; i++) {
+    const c = -Math.PI / 2 + i * step + rot;
+    const nearTop = 1 - clamp(Math.abs(Math.atan2(Math.sin(c + Math.PI / 2), Math.cos(c + Math.PI / 2))) / step);
+    ctx.save(); ctx.globalAlpha *= kText * lerp(.55, 1, nearTop);
+    ctx.fillStyle = '#fff'; ctx.font = `700 ${Math.round(lerp(30, 34, nearTop))}px ${BODY}`;
+    arcText(ST[i].short, 0, 0, (RI + RB) / 2, c, 1);
+    // little preset number inside
+    ctx.globalAlpha = alpha * kText * .5; ctx.font = `500 17px ${BODY}`;
+    if (nearTop < .5) arcText(String(i + 1), 0, 0, RI - 22, c, 0);
+    // faint now-playing labels outside
+    ctx.globalAlpha = alpha * kText * .28 * (1 - nearTop);
+    ctx.font = `500 26px ${BODY}`; arcText(ST[i].song, 0, 0, RS + 120, c, 0);
+    ctx.font = `500 18px ${BODY}`; arcText(ST[i].artist, 0, 0, RS + 150, c, 4);
+    ctx.restore();
+  }
+
+  // active highlight arc
+  ctx.save(); ctx.globalAlpha *= kText; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  const hw = step / 2 * (1 - Math.abs(frac) * .8);
+  ctx.beginPath(); ctx.arc(0, 0, RB, -Math.PI / 2 - hw, -Math.PI / 2 + hw); ctx.stroke(); ctx.restore();
+
+  // centre text
+  ctx.save(); ctx.globalAlpha *= kText; ctx.fillStyle = 'rgba(220,226,255,.8)';
+  ctx.font = `500 20px ${BODY}`; arcText('ON AIR', 0, 0, RI - 26, -Math.PI / 2, 6);
+  const s = ST[act]; const swap = 1 - Math.abs(frac) * 2; // 1 at rest, 0 at midway
+  ctx.globalAlpha = alpha * kText * clamp(swap * 1.4);
+  const dy = frac * 60;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(220,226,255,.85)'; ctx.font = `500 24px ${BODY}`; spaced(s.country, 0, -82 + dy, 6);
+  ctx.fillStyle = '#fff'; let fs = 62; ctx.font = `500 ${fs}px ${BODY}`;
+  while (ctx.measureText(s.name).width > 400) { fs -= 2; ctx.font = `500 ${fs}px ${BODY}`; }
+  ctx.fillText(s.name, 0, -4 + dy);
+  ctx.fillStyle = 'rgba(220,226,255,.8)'; ctx.font = `500 19px ${BODY}`; spaced(s.artist, 0, 46 + dy, 4);
+  ctx.fillStyle = '#fff'; ctx.font = `400 27px ${BODY}`; ctx.fillText(s.song, 0, 86 + dy);
+  ctx.restore();
+  const ki = k => eBack(prog(build, .75 + k * .06, .95 + k * .06));
+  iconSpotifyLike(-62, 140, 16, ki(0)); iconPlay(0, 140, 15, ki(1)); iconCopy(62, 140, 15, ki(2));
+
+  ctx.restore();
+}
+
+// ---------- scene 1: analog tuner band ----------
+function drawTuner(t, a) {
+  if (a <= 0.001) return;
+  ctx.save(); ctx.globalAlpha = a;
+  const y = 960; const scroll = 340 * eInOut(prog(t, 0.1, 2.3)) + t * 40;
+  ctx.strokeStyle = 'rgba(210,218,255,.7)';
+  for (let i = -40; i < 80; i++) {
+    const x = W / 2 + i * 18 - scroll; if (x < -20 || x > W + 20) continue;
+    const major = i % 10 === 0, mid = i % 5 === 0;
+    const h = major ? 70 : mid ? 44 : 26; ctx.lineWidth = major ? 3 : 2;
+    const edge = 1 - Math.pow(Math.abs(x - W / 2) / (W / 2), 2);
+    ctx.globalAlpha = a * clamp(edge) * (major ? 1 : .7);
+    ctx.beginPath(); ctx.moveTo(x, y - h / 2); ctx.lineTo(x, y + h / 2); ctx.stroke();
+    if (major) { ctx.fillStyle = 'rgba(220,226,255,.9)'; ctx.font = `500 28px ${MONO}`; ctx.textAlign = 'center';
+      ctx.fillText(String(88 + i / 10 * 4), x, y + 88); }
+  }
+  // needle
+  ctx.globalAlpha = a; ctx.strokeStyle = '#fff'; ctx.lineWidth = 5;
+  const jitter = Math.sin(t * 37) * 3 * (1 - prog(t, 1.8, 2.3));
+  ctx.beginPath(); ctx.moveTo(W / 2 + jitter, y - 110); ctx.lineTo(W / 2 + jitter, y + 50); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(W / 2 + jitter, y - 110, 9, 0, Math.PI * 2); ctx.fill();
+  // static streaks
+  const r = rng(Math.floor(t * 30) * 7919 + 3); const st = 1 - prog(t, 1.6, 2.4);
+  for (let i = 0; i < 40 * st; i++) {
+    ctx.globalAlpha = a * r() * .35 * st; ctx.fillStyle = '#fff';
+    ctx.fillRect(r() * W, r() * H, 20 + r() * 220, 2 + r() * 3);
+  }
+  ctx.restore();
+}
+
+// ---------- keycaps ----------
+function key(x, y, label, pressed, a, w = 84) {
+  ctx.save(); ctx.globalAlpha = a; const h = 84, d = 10 * (1 - pressed);
+  ctx.fillStyle = 'rgba(15,25,150,.55)'; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2 + 10, w, h, 16); ctx.fill();
+  ctx.fillStyle = pressed > .5 ? '#fff' : 'rgba(255,255,255,.14)';
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2 + 10 - d, w, h, 16); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = pressed > .5 ? BLUE : '#fff'; ctx.font = `700 36px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(label, x, y + 12 - d); ctx.restore(); ctx.textBaseline = 'alphabetic';
+}
+const press = (t, at) => (t > at && t < at + .28) ? 1 : 0;
+
+// ---------- recently played panel ----------
+function drawHistory(t, a0, a) {
+  if (a <= 0.001) return;
+  const top = 1330;
+  ctx.save(); ctx.globalAlpha = a;
+  const k = eOut(prog(t, a0, a0 + .6));
+  ctx.translate(0, (1 - k) * 120);
+  ctx.strokeStyle = 'rgba(190,200,255,.25)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(60, top); ctx.lineTo(W - 60, top); ctx.stroke();
+  ctx.textAlign = 'left'; ctx.font = `700 26px ${BODY}`; ctx.fillStyle = '#fff';
+  const hx = 70; let x = hx; for (const c of 'RECENTLY PLAYED') { ctx.fillText(c, x, top + 70); x += ctx.measureText(c).width + 4; }
+  ctx.fillStyle = 'rgba(190,200,255,.5)'; x += 26; for (const c of 'STATIONS') { ctx.fillText(c, x, top + 70); x += ctx.measureText(c).width + 4; }
+  ctx.font = `400 31px ${MONO}`;
+  HISTORY.forEach((row, i) => {
+    const s = a0 + .3 + i * .16; const kk = prog(t, s, s + .5); if (kk <= 0) return;
+    const y = top + 140 + i * 62;
+    ctx.globalAlpha = a * eOut(kk);
+    const cx = 70 + (1 - eOut(kk)) * 40;
+    ctx.fillStyle = 'rgba(190,200,255,.55)'; ctx.fillText(row[0], cx, y);
+    const full = row[1]; const n = Math.ceil(full.length * clamp(kk * 1.6));
+    ctx.fillStyle = '#fff'; ctx.fillText(full.slice(0, n), cx + 110, y);
+    const tw = ctx.measureText(full).width;
+    ctx.fillStyle = 'rgba(190,200,255,.5)'; ctx.globalAlpha = a * clamp(kk * 2 - 1);
+    ctx.fillText(' · ' + row[2], cx + 110 + tw, y);
+    if (i === 0) { // highlight playing row
+      ctx.globalAlpha = a * .12 * eOut(kk); ctx.fillStyle = '#fff'; ctx.fillRect(56, y - 40, W - 112, 56);
+    }
+  });
+  ctx.restore();
+}
+
+// ---------- frame ----------
+function renderAt(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.fillStyle = BLUE; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(vign, 0, 0);
+  ctx.textAlign = 'center';
+
+  // Scene 1: tuner (0 – 2.8)
+  const tunerA = 1 - prog(t, 2.35, 2.8);
+  ctx.save(); const sq = eInOut(prog(t, 2.3, 2.8));
+  ctx.translate(W / 2, 960); ctx.scale(1 - sq * .9, 1 - sq * .2); ctx.translate(-W / 2, -960);
+  drawTuner(t, tunerA * prog(t, 0, .35)); ctx.restore();
+  caption('The whole world', t, .25, 2.55, 640, 104);
+  caption('is on air.', t, .55, 2.55, 760, 104);
+
+  // Dial (2.6 – 13.0)
+  const build = prog(t, 2.55, 4.6);
+  const out = eInOut(prog(t, 12.4, 13.2));
+  const lift = eInOut(prog(t, 10.0, 10.8));
+  const cy = lerp(1000, 760, lift); const sc = lerp(1, .78, lift) * (1 - out * .85);
+  // flash at lock-in
+  const flash = Math.max(0, 1 - Math.abs(t - 2.75) / .25);
+  if (flash > 0) { ctx.save(); ctx.globalAlpha = flash * .35; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+  ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-out * 1.2); ctx.translate(-W / 2, -cy);
+  drawDial(t, W / 2, cy, sc, build, dialPos(t), t < 2.55 ? 0 : 1 - prog(t, 12.8, 13.15));
+  ctx.restore();
+
+  // captions over dial
+  caption('Every station.', t, 3.0, 6.25, 340, 100);
+  caption('One dial.', t, 4.1, 6.25, 455, 100, { color: 'rgba(255,255,255,.62)' });
+  caption('Spin to tune.', t, 6.3, 8.45, 380, 96);
+  caption('Jump with presets.', t, 8.5, 10.15, 380, 96);
+  caption('Never lose a song again.', t, 10.25, 12.55, 210, 76);
+
+  // keycaps
+  const kA = win(t, 6.35, 8.4, .35, .3);
+  if (kA > 0) { key(W / 2 - 60, 1680, '←', 0, kA); key(W / 2 + 60, 1680, '→', press(t, 6.5) || press(t, 7.5), kA); }
+  const pA = win(t, 8.5, 10.05, .35, .3);
+  if (pA > 0) for (let i = 0; i < 5; i++) key(W / 2 + (i - 2) * 112, 1680, String(i + 1), i === 0 ? press(t, 8.9) : 0, pA * eOut(prog(t, 8.5 + i * .05, 8.85 + i * .05)));
+
+  // history list
+  drawHistory(t, 10.35, win(t, 10.35, 12.75, .1, .45));
+
+  // Scene 5: end card
+  const e = prog(t, 12.85, 13.6);
+  if (e > 0) {
+    const ke = eBack(e);
+    // ripple rings
+    for (let i = 0; i < 3; i++) { const rk = prog(t, 12.9 + i * .18, 14.2 + i * .18); if (rk <= 0 || rk >= 1) continue;
+      ctx.save(); ctx.globalAlpha = (1 - rk) * .5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(W / 2, 800, 80 + eExpo(rk) * 700, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); }
+    logoMark(W / 2, 800, 118 * ke, t * .6, clamp(e * 2));
+    caption('Omni Radio', t, 13.15, 99, 1060, 132);
+    caption('Tune in to the whole world.', t, 13.5, 99, 1160, 50, { weight: 500, color: 'rgba(225,230,255,.85)' });
+    const hk = eOut(prog(t, 13.9, 14.4));
+    if (hk > 0) { ctx.save(); ctx.globalAlpha = hk; ctx.font = `400 34px ${MONO}`; ctx.textAlign = 'center';
+      ctx.font = `500 42px ${MONO}`; ctx.fillStyle = '#fff';
+      ctx.fillText('https://omniradio.app', W / 2, 1560 + (1 - hk) * 30); ctx.restore(); }
+  }
+
+  // grain overlay
+  ctx.save(); ctx.globalAlpha = .045; ctx.globalCompositeOperation = 'overlay';
+  const r = rng(Math.floor(t * 30) + 11); const ox = Math.floor(r() * 256), oy = Math.floor(r() * 256);
+  ctx.translate(-ox, -oy); ctx.fillStyle = ctx.createPattern(grain, 'repeat'); ctx.fillRect(0, 0, W + 256, H + 256); ctx.restore();
+  // fade in from black / out at loop
+  const fadeIn = 1 - prog(t, 0, .25); if (fadeIn > 0) { ctx.globalAlpha = fadeIn; ctx.fillStyle = '#0a0f60'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
+}
+window.renderAt = renderAt;
+window.DUR = DUR;
+
+// live playback when opened directly (not when ?render)
+if (!location.search.includes('render')) {
+  let t0 = null;
+  const loop = ts => { if (t0 === null) t0 = ts; renderAt(((ts - t0) / 1000) % DUR); requestAnimationFrame(loop); };
+  document.fonts.ready.then(() => requestAnimationFrame(loop));
+}
+</script>
+</body>
+</html>

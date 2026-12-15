@@ -4,6 +4,11 @@ A next-gen UI concept for [Omni Radio](https://omniradio.app): the station picke
 radial dial. Each segment is a preset station, and the
 bars around it are the spectrum of what's playing.
 
+<a href="../media/omni-radio-ad.mp4"><img src="../media/omni-radio-ad.gif" width="300" alt="Omni Radio motion ad: the dial builds itself, tunes between stations and ends on omniradio.app"></a>
+
+A 15-second ad ([MP4 with sound](../media/omni-radio-ad.mp4)). It's drawn on a canvas by
+`media/omni-radio-ad.html`, which plays it in a browser.
+
 ```sh
 bun omniradio/serve.ts   # http://localhost:5555
 ```
