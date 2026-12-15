@@ -13,11 +13,6 @@
   <a href="media/omni-radio-ad.mp4"><img src="media/omni-radio-ad.gif" width="300" alt="Omni Radio ad: the app tunes from station to station, opens Recently played and ends on omniradio.app"></a>
 </p>
 
-Omni Radio is an internet radio player for the browser. Five preset stations
-sit in segments around a dial, and the one that's on is at the top. The dial
-shows the station's country and the song it's playing, and the panel below
-lists the songs you've heard and the full station list.
-
 ## Features
 
 - **Presets.** The dial holds five stations. Change station with
