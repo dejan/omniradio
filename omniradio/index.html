@@ -23,17 +23,17 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<meta name="theme-color" content="#15111f">
+<meta name="theme-color" content="#2a3ef5">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Omni Radio">
 <script defer src="https://umami.omniradio.app/script.js" data-website-id="0685a5e5-e0ee-4d9b-80dc-85aec56ecf7e" data-domains="omniradio.app"></script>
 <script>
-  // Set the theme before first paint: the one picked, else Prism.
+  // Set the theme before first paint: the one picked, else Cobalt.
   try {
     const picked = JSON.parse(localStorage.getItem("omniradio.dial") ?? "{}")?.theme;
-    const known = ["prism", "graphite", "noir", "amber", "phosphor", "midnight", "cobalt", "lemon", "paper", "sage"];
-    document.documentElement.dataset.theme = known.includes(picked) ? picked : "prism";
+    const known = ["cobalt", "lemon", "prism", "graphite", "noir", "amber", "phosphor", "midnight", "paper", "sage"];
+    document.documentElement.dataset.theme = known.includes(picked) ? picked : "cobalt";
   } catch {}
 </script>
 <style>
@@ -337,7 +337,7 @@ import("./vendor/cuelume.js").then((m) => {
   let current = byUrl.get(presets.includes(saved.last) ? saved.last : presets[0]);
   let volume = typeof saved.volume === "number" ? saved.volume : 0.8;
   let history = Array.isArray(saved.history) ? saved.history.slice(0, HISTORY) : [];
-  // Unset until one is picked: until then it's Prism.
+  // Unset until one is picked: until then it's Cobalt.
   let theme = typeof saved.theme === "string" ? saved.theme : undefined;
   let collapsed = saved.collapsed === true;
   // The station list is sorted by name (A–Z) or by how long each station has played.
@@ -1081,7 +1081,7 @@ import("./vendor/cuelume.js").then((m) => {
   // ===========================================================================
   // Themes — the colours live in the CSS; the dial reads them back on a change.
   // ===========================================================================
-  const THEMES = { prism: "Prism", graphite: "Graphite", noir: "Noir", amber: "Amber", phosphor: "Phosphor", midnight: "Midnight", cobalt: "Cobalt", lemon: "Lemon", paper: "Paper", sage: "Sage" };
+  const THEMES = { cobalt: "Cobalt", lemon: "Lemon", prism: "Prism", graphite: "Graphite", noir: "Noir", amber: "Amber", phosphor: "Phosphor", midnight: "Midnight", paper: "Paper", sage: "Sage" };
   const themes = document.getElementById("themes");
   const themePick = document.getElementById("themepick");
   const themeList = document.getElementById("themelist");
@@ -1103,7 +1103,7 @@ import("./vendor/cuelume.js").then((m) => {
   document.addEventListener("pointerdown", (e) => { if (!themes.contains(e.target)) themesOpen(false); });
   window.addEventListener("keydown", (e) => { if (e.key === "Escape") themesOpen(false); });
   function applyTheme() {
-    const name = theme in THEMES ? theme : "prism";
+    const name = theme in THEMES ? theme : "cobalt";
     document.documentElement.dataset.theme = name;
     for (const b of themeList.querySelectorAll("button")) b.setAttribute("aria-current", b.dataset.themePick === name);
     // The browser's (or installed app's) title bar takes the theme's background.
