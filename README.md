@@ -13,32 +13,31 @@
   <a href="media/omni-radio-ad.mp4"><img src="media/omni-radio-ad.gif" width="300" alt="Omni Radio ad: the app tunes from station to station, opens Recently played and ends on omniradio.app"></a>
 </p>
 
-Remember turning a radio dial until something good came on? This is that,
-for radio stations from all over the world. Keep your five favourites on the
-dial and flick between them. When a song grabs you, it's already in your list,
-so you can look it up later. It runs in any browser and installs like an app,
-and there's nothing to sign up for.
+Omni Radio is an internet radio player for the browser. Five preset stations
+sit in segments around a dial, and the one that's on is at the top. The dial
+shows the station's country and the song it's playing, and the panel below
+lists the songs you've heard and the full station list.
 
-## Highlights
+## Features
 
-- **A radio dial.** Your five favourite stations sit around the dial as
-  presets. Turn it with the arrow keys, a scroll or a swipe, or press 1–5 to
-  jump straight to one.
-- **Stations from around the world.** About 140 stations from 39 countries,
-  from Radio Paradise and SomaFM to FM4, KINK and Jazz24. Search for one and
-  it takes the place of the preset that's on.
-- **See what's playing.** The dial shows the artist and song on the station
-  you're listening to. Hover another preset to see what's on there without
-  switching.
-- **Never lose a song.** Every song you hear goes into **Recently played**,
-  with Spotify and YouTube links and a copy button, so you can find it later.
-- **An app of its own.** Install it from your browser (or **Add to Home
-  Screen** on iPhone and iPad) and it opens in its own window, even offline.
-  The streams still need a connection.
+- **Presets.** The dial holds five stations. Change station with
+  <kbd>←</kbd> <kbd>→</kbd>, a scroll or a swipe, or press <kbd>1</kbd>–<kbd>5</kbd>.
+  A station picked from the list replaces the preset that's on.
+- **Stations.** About 140 stations from 39 countries, searchable by name. The
+  list can be sorted A–Z or by how long you've listened to each one.
+- **Now playing.** Artist and title for the station that's on and for the
+  other presets, read from the stations every 10–20 seconds.
+- **Recently played.** The songs you've heard, with the time and station, and
+  links to search for each one on Spotify or YouTube or copy its title.
+- **Install.** It's a PWA, so it can be installed from the browser (or added
+  to the Home Screen on iPhone and iPad). The app opens offline; the streams
+  still need a connection.
+- **Local only.** Presets, volume, theme, history and play time are stored in
+  the browser. There's no account.
 
 ## Themes
 
-Ten of them, picked from the button at the top right.
+Picked from the button at the top right. Cobalt is the default.
 
 <table>
   <tr><td align="center"><img src="media/themes/cobalt.png" width="150" alt="Omni Radio in the Cobalt theme"><br><sub>Cobalt</sub></td><td align="center"><img src="media/themes/lemon.png" width="150" alt="Omni Radio in the Lemon theme"><br><sub>Lemon</sub></td><td align="center"><img src="media/themes/prism.png" width="150" alt="Omni Radio in the Prism theme"><br><sub>Prism</sub></td><td align="center"><img src="media/themes/graphite.png" width="150" alt="Omni Radio in the Graphite theme"><br><sub>Graphite</sub></td><td align="center"><img src="media/themes/noir.png" width="150" alt="Omni Radio in the Noir theme"><br><sub>Noir</sub></td></tr>
@@ -65,8 +64,6 @@ To install it, use your browser's **Install** button in the address bar, or
 | Volume | <kbd>↑</kbd> <kbd>↓</kbd> | the speaker button |
 | Show or hide the panel | <kbd>p</kbd> | the arrow at the bottom right |
 
-Your presets, volume, theme and play time are kept in your browser, on your
-device. There's no account and no server of ours storing anything.
 
 ## For developers
 
