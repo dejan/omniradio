@@ -113,9 +113,11 @@ Any static host works once `nowplaying.ts` is built to JS.
 - **Social card.** Links to the site unfurl with `og.png`, drawn by
   `social/card.html`. Run `bun run card` to render it again with headless
   Chrome.
-- **The ad.** `media/omni-radio-ad.html` draws the ad on a canvas and plays it
-  in a browser. It also exposes `renderAt(t)`, so it can be rendered frame by
-  frame into a video.
+- **The ad.** The middle of the ad is footage of the real app in Cobalt, filmed
+  in headless Chrome at 9:16 with a stepped clock and stand-in streams and song
+  titles. `media/omni-radio-ad.html` adds the intro, captions, keys and end
+  card around it, and `renderWithApp(t, frame)` draws each frame for the video.
+  Opened on its own, it plays a drawn version of the dial instead.
 
 ### Deploy
 

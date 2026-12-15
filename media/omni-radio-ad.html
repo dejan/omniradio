@@ -12,7 +12,7 @@
 <canvas id="c" width="1080" height="1920"></canvas>
 <script>
 const W = 1080, H = 1920, DUR = 15;
-const BLUE = '#2E40F5';
+const BLUE = '#2A3EF5';
 const SANS = '"Inter Display","Inter",system-ui,sans-serif';
 const BODY = '"Inter",system-ui,sans-serif';
 const MONO = '"DejaVu Sans Mono","Menlo","Consolas",monospace';
@@ -324,25 +324,37 @@ function renderAt(t) {
   // flash at lock-in
   const flash = Math.max(0, 1 - Math.abs(t - 2.75) / .25);
   if (flash > 0) { ctx.save(); ctx.globalAlpha = flash * .35; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
-  ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-out * 1.2); ctx.translate(-W / 2, -cy);
-  drawDial(t, W / 2, cy, sc, build, dialPos(t), t < 2.55 ? 0 : 1 - prog(t, 12.8, 13.15));
-  ctx.restore();
+  if (APP && t >= 2.4 && t <= 13.2) {
+    // Footage of the real app (captured at 9:16), with a camera that sits close on the
+    // dial and pulls back when the panel opens.
+    const z = lerp(1.22, 1, eInOut(prog(t, 10.0, 10.8))) * lerp(.92, 1, eOut(prog(t, 2.45, 3.1))) * (1 - out * .85);
+    const fy = lerp(960, 750, out);
+    ctx.save(); ctx.globalAlpha = eOut(prog(t, 2.45, 2.85)) * (1 - eInOut(prog(t, 12.45, 12.9)));
+    ctx.imageSmoothingQuality = 'high';
+    ctx.translate(W / 2, fy); ctx.scale(z, z); ctx.translate(-W / 2, -fy);
+    ctx.drawImage(APP, 0, 0, W, H); ctx.restore();
+    ctx.save(); ctx.globalAlpha = .6; ctx.drawImage(vign, 0, 0); ctx.restore();
+  } else {
+    ctx.save(); ctx.translate(W / 2, cy); ctx.rotate(-out * 1.2); ctx.translate(-W / 2, -cy);
+    drawDial(t, W / 2, cy, sc, build, dialPos(t), t < 2.55 ? 0 : 1 - prog(t, 12.8, 13.15));
+    ctx.restore();
+  }
 
   // captions over dial
-  caption('Every station.', t, 3.0, 6.25, 340, 100);
-  caption('One dial.', t, 4.1, 6.25, 455, 100, { color: 'rgba(255,255,255,.62)' });
-  caption('Spin to tune.', t, 6.3, 8.45, 380, 96);
-  caption('Jump with presets.', t, 8.5, 10.15, 380, 96);
-  caption('Never lose a song again.', t, 10.25, 12.55, 210, 76);
+  caption('Every station.', t, 3.0, 6.25, APP ? 250 : 340, 100);
+  caption('One dial.', t, 4.1, 6.25, APP ? 365 : 455, 100, { color: 'rgba(255,255,255,.62)' });
+  caption('Spin to tune.', t, 6.3, 8.45, APP ? 270 : 380, 96);
+  caption('Jump with presets.', t, 8.5, 10.15, APP ? 270 : 380, 96);
+  caption('Never lose a song again.', t, 10.25, 12.55, APP ? 300 : 210, 76);
 
   // keycaps
   const kA = win(t, 6.35, 8.4, .35, .3);
-  if (kA > 0) { key(W / 2 - 60, 1680, '←', 0, kA); key(W / 2 + 60, 1680, '→', press(t, 6.5) || press(t, 7.5), kA); }
+  if (kA > 0) { key(W / 2 - 60, 1720, '←', 0, kA); key(W / 2 + 60, 1720, '→', press(t, 6.5) || press(t, 7.5), kA); }
   const pA = win(t, 8.5, 10.05, .35, .3);
-  if (pA > 0) for (let i = 0; i < 5; i++) key(W / 2 + (i - 2) * 112, 1680, String(i + 1), i === 0 ? press(t, 8.9) : 0, pA * eOut(prog(t, 8.5 + i * .05, 8.85 + i * .05)));
+  if (pA > 0) for (let i = 0; i < 5; i++) key(W / 2 + (i - 2) * 112, 1720, String(i + 1), i === 0 ? press(t, 8.9) : 0, pA * eOut(prog(t, 8.5 + i * .05, 8.85 + i * .05)));
 
   // history list
-  drawHistory(t, 10.35, win(t, 10.35, 12.75, .1, .45));
+  if (!APP) drawHistory(t, 10.35, win(t, 10.35, 12.75, .1, .45));
 
   // Scene 5: end card
   const e = prog(t, 12.85, 13.6);
@@ -369,6 +381,12 @@ function renderAt(t) {
   const fadeIn = 1 - prog(t, 0, .25); if (fadeIn > 0) { ctx.globalAlpha = fadeIn; ctx.fillStyle = '#0a0f60'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
 }
 window.renderAt = renderAt;
+// Frames of the real app, set by the renderer; without them the page draws its own dial.
+let APP = null;
+window.renderWithApp = (t, src) => new Promise((ok) => {
+  if (!src) { APP = null; renderAt(t); return ok(); }
+  const im = new Image(); im.onload = () => { APP = im; renderAt(t); ok(); }; im.src = src;
+});
 window.DUR = DUR;
 
 // live playback when opened directly (not when ?render)
