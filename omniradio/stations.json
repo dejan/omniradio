@@ -3,860 +3,717 @@
   {
    "name": "Rock & Pop 95.9",
    "country": "AR",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOPAAC.aac",
-   "logo": "https://fmrockandpop.com/pwa/ios_192x192.png"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/ROCKANDPOPAAC.aac"
   },
   {
    "name": "Blue 100.7",
    "country": "AR",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/BLUE_FM_100_7AAC.aac",
-   "logo": "https://bluefm.com.ar/wp-content/themes/bluefmtheme/img/logo_blue.png"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/BLUE_FM_100_7AAC.aac"
   },
   {
    "name": "Metro 95.1",
    "country": "AR",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO.mp3",
-   "logo": "https://cdn-profiles.tunein.com/s25987/images/logog.jpg"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO.mp3"
   },
   {
    "name": "Nova 91.9",
    "country": "AU",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOVA_919_AAC48.aac",
-   "logo": "https://www.google.com/s2/favicons?domain=www.nova919.com.au&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOVA_919_AAC48.aac"
   },
   {
    "name": "Fresh 92.7",
    "country": "AU",
-   "url": "https://live.fresh927.com.au/freshaac",
-   "logo": "https://www.google.com/s2/favicons?domain=fresh927.com.au&sz=128"
+   "url": "https://live.fresh927.com.au/freshaac"
   },
   {
    "name": "FM4",
    "country": "AT",
-   "url": "https://orf-live.ors-shoutcast.at/fm4-q2a",
-   "logo": "https://fm4.orf.at/apple-touch-icon.png"
+   "url": "https://orf-live.ors-shoutcast.at/fm4-q2a"
   },
   {
    "name": "Hitradio Ö3",
    "country": "AT",
-   "url": "https://orf-live.ors-shoutcast.at/oe3-q2a",
-   "logo": "https://www.google.com/s2/favicons?domain=oe3.orf.at&sz=128"
+   "url": "https://orf-live.ors-shoutcast.at/oe3-q2a"
   },
   {
    "name": "Radio Wien",
    "country": "AT",
-   "url": "https://orf-live.ors-shoutcast.at/wie-q2a",
-   "logo": "https://www.google.com/s2/favicons?domain=wien.orf.at&sz=128"
+   "url": "https://orf-live.ors-shoutcast.at/wie-q2a"
   },
   {
    "name": "Tomorrowland One World Radio",
    "country": "BE",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/OWR_INTERNATIONAL_ADP.aac",
-   "logo": "https://www.tomorrowland.com/home/apple-touch-icon.png"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/OWR_INTERNATIONAL_ADP.aac"
   },
   {
    "name": "Qmusic Belgium",
    "country": "BE",
-   "url": "https://icecast-qmusicbe-cdp.triple-it.nl/qmusic.aac",
-   "logo": "https://www.google.com/s2/favicons?domain=qmusic.be&sz=128"
+   "url": "https://icecast-qmusicbe-cdp.triple-it.nl/qmusic.aac"
   },
   {
    "name": "JOE",
    "country": "BE",
-   "url": "https://icecast-qmusicbe-cdp.triple-it.nl/joe.mp3",
-   "logo": "https://cdn-profiles.tunein.com/s25741/images/logog.jpg?t=1"
+   "url": "https://icecast-qmusicbe-cdp.triple-it.nl/joe.mp3"
   },
   {
    "name": "Nostalgie Vlaanderen",
    "country": "BE",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOSTALGIEWHATAFEELING.mp3?dist=radiobrowser",
-   "logo": "https://nl.nostalgie.be/icons/icon-144x144.png?v=f2b073e495322d52deec159c8bdcaf20"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/NOSTALGIEWHATAFEELING.mp3?dist=radiobrowser"
   },
   {
    "name": "JB FM",
    "country": "BR",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JBFMAAC1.aac",
-   "logo": "https://jb.fm/static-images/logo-jb.png"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JBFMAAC1.aac"
   },
   {
    "name": "Rádio Cidade 102.9",
    "country": "BR",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOCIDADEAAC.aac",
-   "logo": "https://www.google.com/s2/favicons?domain=radiocidade.fm&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOCIDADEAAC.aac"
   },
   {
    "name": "Bossa Jazz Brasil",
    "country": "BR",
-   "url": "https://centova5.transmissaodigital.com:20104/live",
-   "logo": "https://bossajazzbrasil.com/wp-content/uploads/2020/12/cropped-bjs-app-180x180.png"
+   "url": "https://centova5.transmissaodigital.com:20104/live"
   },
   {
    "name": "Radio 1 Bulgaria",
    "country": "BG",
-   "url": "https://play.global.audio:80/radio164",
-   "logo": "https://www.google.com/s2/favicons?domain=radio1.bg&sz=128"
+   "url": "https://play.global.audio:80/radio164"
   },
   {
    "name": "Metro Hits Radio",
    "country": "BG",
-   "url": "https://eu1.reliastream.com/proxy/mhr?mp=/MHR",
-   "logo": "https://www.google.com/s2/favicons?domain=metrocast.top&sz=128"
+   "url": "https://eu1.reliastream.com/proxy/mhr?mp=/MHR"
   },
   {
    "name": "Avto Radio",
    "country": "BG",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/AVTORADIOAAC_L.aac",
-   "logo": "https://www.avtoradio.bg/ar_logo.f88b409f.png"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/AVTORADIOAAC_L.aac"
   },
   {
    "name": "Indie88",
    "country": "CA",
-   "url": "https://localradio.streamb.live/SB00348",
-   "logo": "https://www.google.com/s2/favicons?domain=indie88.com&sz=128"
+   "url": "https://localradio.streamb.live/SB00348"
   },
   {
    "name": "DKFM Shoegaze Radio",
    "country": "CA",
-   "url": "https://kathy.torontocast.com:2005/stream",
-   "logo": "https://i0.wp.com/decayfm.com/wp-content/uploads/2018/12/cropped-512-1.jpg?fit=180%2c180&#038;ssl=1"
+   "url": "https://kathy.torontocast.com:2005/stream"
   },
   {
    "name": "Radio Futuro",
    "country": "CL",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/FUTURO_SC.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=envivo.futuro.cl&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/FUTURO_SC.mp3"
   },
   {
    "name": "Radioacktiva",
    "country": "CO",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ACTIVAAAC.aac",
-   "logo": "https://www.radioacktiva.com/wp-content/uploads/2024/12/cropped-favicon-new1-180x180.png"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_ACTIVAAAC.aac"
   },
   {
    "name": "LOS40 Colombia",
    "country": "CO",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_COLOMBIAAAC.aac",
-   "logo": "https://cdn-profiles.tunein.com/p1306541/images/logod.png"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_COLOMBIAAAC.aac"
   },
   {
    "name": "Radio 101 Rock",
    "country": "HR",
-   "url": "https://live.radio101.hr:8010/",
-   "logo": "https://radio101.hr/favicon.ico"
+   "url": "https://live.radio101.hr:8010/"
   },
   {
    "name": "HRT HR 2",
    "country": "HR",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/PROGRAM2.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=radio.hrt.hr&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/PROGRAM2.mp3"
   },
   {
    "name": "Radio Wave",
    "country": "CZ",
-   "url": "https://rozhlas.stream/wave_mp3_128.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=wave.rozhlas.cz&sz=128"
+   "url": "https://rozhlas.stream/wave_mp3_128.mp3"
   },
   {
    "name": "go!FM",
    "country": "DK",
-   "url": "https://radioserver.dk/gofm",
-   "logo": "https://www.gofm.dk/wp-content/uploads/2017/08/cropped-gofm-logo-512-32x32.png"
+   "url": "https://radioserver.dk/gofm"
   },
   {
    "name": "Classic Rock Danmark",
    "country": "DK",
-   "url": "https://netradio.classicfm.dk/classicrock",
-   "logo": "https://www.google.com/s2/favicons?domain=classicrock.dk&sz=128"
+   "url": "https://netradio.classicfm.dk/classicrock"
   },
   {
    "name": "Tango Copenhagen Radio",
    "country": "DK",
-   "url": "https://tangocopenhagen.stream.laut.fm/tangocopenhagen?t302=2021-01-15_18-47-40&uuid=64db9a91-4a6e-4bc8-ba24-26a2fa7f24d0",
-   "logo": null
+   "url": "https://tangocopenhagen.stream.laut.fm/tangocopenhagen?t302=2021-01-15_18-47-40&uuid=64db9a91-4a6e-4bc8-ba24-26a2fa7f24d0"
   },
   {
    "name": "Raadio Elmar",
    "country": "EE",
-   "url": "https://router.euddn.net/8103046e16b71d15d692b57c187875c7/elmar.aac",
-   "logo": "https://www.google.com/s2/favicons?domain=elmar.pleier.ee&sz=128"
+   "url": "https://router.euddn.net/8103046e16b71d15d692b57c187875c7/elmar.aac"
   },
   {
    "name": "Sea FM",
    "country": "FI",
-   "url": "https://s3.myradiostream.com/4976/listen.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=www.seafm.fi&sz=128"
+   "url": "https://s3.myradiostream.com/4976/listen.mp3"
   },
   {
    "name": "Doubleclap Radio",
    "country": "FI",
-   "url": "https://s3.radio.co/scfd7273b2/listen",
-   "logo": "https://doubleclap.dance/wp-content/uploads/2020/05/logo.png"
+   "url": "https://s3.radio.co/scfd7273b2/listen"
   },
   {
    "name": "Radio Meuh",
    "country": "FR",
-   "url": "https://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3",
-   "logo": "https://www.radiomeuh.com/android-icon-192x192.png"
+   "url": "https://radiomeuh.ice.infomaniak.ch/radiomeuh-128.mp3"
   },
   {
    "name": "ROCK ANTENNE",
    "country": "DE",
-   "url": "https://stream.rockantenne.de/rockantenne/stream/mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=rockantenne.de&sz=128"
+   "url": "https://stream.rockantenne.de/rockantenne/stream/mp3"
   },
   {
    "name": "laut.fm Lounge",
    "country": "DE",
-   "url": "https://stream.laut.fm/lounge",
-   "logo": "https://www.google.com/s2/favicons?domain=laut.fm&sz=128"
+   "url": "https://stream.laut.fm/lounge"
   },
   {
    "name": "WDR 2",
    "country": "DE",
-   "url": "https://wdr-wdr2-rheinland.icecast.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=wdr2.de&sz=128"
+   "url": "https://wdr-wdr2-rheinland.icecast.wdr.de/wdr/wdr2/rheinland/mp3/128/stream.mp3"
   },
   {
    "name": "BAYERN 3",
    "country": "DE",
-   "url": "https://dispatcher.rndfnk.com/br/br3/live/mp3/mid",
-   "logo": "https://www.google.com/s2/favicons?domain=bayern3.de&sz=128"
+   "url": "https://dispatcher.rndfnk.com/br/br3/live/mp3/mid"
   },
   {
    "name": "1LIVE",
    "country": "DE",
-   "url": "https://wdr-1live-live.icecast.wdr.de/wdr/1live/live/mp3/128/stream.mp3",
-   "logo": "https://www1.wdr.de/radio/1live/resources/img/favicon/apple-touch-icon.png"
+   "url": "https://wdr-1live-live.icecast.wdr.de/wdr/1live/live/mp3/128/stream.mp3"
   },
   {
    "name": "1LIVE DIGGI",
    "country": "DE",
-   "url": "https://wdr-1live-diggi.icecast.wdr.de/wdr/1live/diggi/mp3/128/stream.mp3",
-   "logo": "https://www1.wdr.de/radio/1live/resources/img/favicon/apple-touch-icon.png"
+   "url": "https://wdr-1live-diggi.icecast.wdr.de/wdr/1live/diggi/mp3/128/stream.mp3"
   },
   {
    "name": "NDR 2",
    "country": "DE",
-   "url": "https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=ndr.de&sz=128"
+   "url": "https://icecast.ndr.de/ndr/ndr2/niedersachsen/mp3/128/stream.mp3"
   },
   {
    "name": "OLDIE ANTENNE",
    "country": "DE",
-   "url": "https://s1-webradio.oldie-antenne.de/oldie-antenne",
-   "logo": "https://www.oldie-antenne.de/logos/oldie-antenne/apple-touch-icon.png"
+   "url": "https://s1-webradio.oldie-antenne.de/oldie-antenne"
   },
   {
    "name": "TechnoBase.FM",
    "country": "DE",
-   "url": "https://listener3.mp3.tb-group.fm/tb.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=technobase.fm&sz=128"
+   "url": "https://listener3.mp3.tb-group.fm/tb.mp3"
   },
   {
    "name": "0N Classic Rock",
    "country": "DE",
-   "url": "https://0n-classicrock.radionetz.de/0n-classicrock.mp3",
-   "logo": "https://www.0nradio.com/logos/0n-classic-rock_600x600.jpg"
+   "url": "https://0n-classicrock.radionetz.de/0n-classicrock.mp3"
   },
   {
    "name": "laut.fm Deutschrap",
    "country": "DE",
-   "url": "https://stream.laut.fm/deutschrap",
-   "logo": "https://www.google.com/s2/favicons?domain=laut.fm&sz=128"
+   "url": "https://stream.laut.fm/deutschrap"
   },
   {
    "name": "En Lefko 87.7",
    "country": "GR",
-   "url": "https://stream.radiojar.com/enlefko877",
-   "logo": "https://www.google.com/s2/favicons?domain=enlefko.fm&sz=128"
+   "url": "https://stream.radiojar.com/enlefko877"
   },
   {
    "name": "Danubius Rádió",
    "country": "HU",
-   "url": "https://stream.danubiusradio.hu/danubius_320k",
-   "logo": "https://danubiusradio.hu/logo192.png"
+   "url": "https://stream.danubiusradio.hu/danubius_320k"
   },
   {
    "name": "Oxygen Indie",
    "country": "HU",
-   "url": "https://oxygenmusic.hu:8443/oxygenindie",
-   "logo": "https://oxygenmusic.hu/logo192.png"
+   "url": "https://oxygenmusic.hu:8443/oxygenindie"
   },
   {
    "name": "Oxygen Classic Rock",
    "country": "HU",
-   "url": "https://oxygenmusic.hu:8443/oxygenclassicrock",
-   "logo": "https://oxygenmusic.hu/logo192.png"
+   "url": "https://oxygenmusic.hu:8443/oxygenclassicrock"
   },
   {
    "name": "Mirchi Top 20",
    "country": "IN",
-   "url": "https://drive.uber.radio/uber/bollywoodnow/icecast.audio",
-   "logo": "https://www.google.com/s2/favicons?domain=mirchi.in&sz=128"
+   "url": "https://drive.uber.radio/uber/bollywoodnow/icecast.audio"
   },
   {
    "name": "Mirchi Love",
    "country": "IN",
-   "url": "https://drive.uber.radio/uber/bollywoodlove/icecast.audio",
-   "logo": "https://www.google.com/s2/favicons?domain=mirchi.in&sz=128"
+   "url": "https://drive.uber.radio/uber/bollywoodlove/icecast.audio"
   },
   {
    "name": "Hungama Bollywood Dil Se",
    "country": "IN",
-   "url": "https://stream.zeno.fm/143d7gty24zuv",
-   "logo": "https://onlineradiohub.com/wp-content/uploads/2023/02/bollywood-dilse.jpg"
+   "url": "https://stream.zeno.fm/143d7gty24zuv"
   },
   {
    "name": "Radio Siamsa",
    "country": "IE",
-   "url": "https://cast02.siamsa.ie/radio/8000/radio.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=siamsa.ie&sz=128"
+   "url": "https://cast02.siamsa.ie/radio/8000/radio.mp3"
   },
   {
    "name": "Radio Margherita",
    "country": "IT",
-   "url": "https://streaming.radiomargherita.com/stream/radiomargherita",
-   "logo": "https://www.google.com/s2/favicons?domain=www.radiomargherita.com&sz=128"
+   "url": "https://streaming.radiomargherita.com/stream/radiomargherita"
   },
   {
    "name": "Radio Classica",
    "country": "IT",
-   "url": "https://stream10.xdevel.com/audio0s978096-2470/stream/icecast.audio",
-   "logo": "https://www.radioclassica.fm/img/logo_classica.png"
+   "url": "https://stream10.xdevel.com/audio0s978096-2470/stream/icecast.audio"
   },
   {
    "name": "Musica Jazz Radio",
    "country": "IT",
-   "url": "https://ice16.fluidstream.net/mjr.mp3",
-   "logo": "https://musicajazz.it/wp-content/uploads/logo-120.png"
+   "url": "https://ice16.fluidstream.net/mjr.mp3"
   },
   {
    "name": "Radio Italia Anni 60",
    "country": "IT",
-   "url": "https://str01.fluidstream.net/anni60.mp3?FLID=1&listenerid=29d0a6a85b59cea2ca801b70d2a3ebaf&awparams=companionAds%3Atrue&aw_0_req.gdpr=true",
-   "logo": "https://www.google.com/s2/favicons?domain=www.radioitaliatrentinoaltoadige.it&sz=128"
+   "url": "https://str01.fluidstream.net/anni60.mp3?FLID=1&listenerid=29d0a6a85b59cea2ca801b70d2a3ebaf&awparams=companionAds%3Atrue&aw_0_req.gdpr=true"
   },
   {
    "name": "DumDUM Radio",
    "country": "IT",
-   "url": "https://sr11.inmystream.it/proxy/dumdumradio",
-   "logo": "https://www.dumdumrepublic.com/images/favicon-96x96.png"
+   "url": "https://sr11.inmystream.it/proxy/dumdumradio"
   },
   {
    "name": "Radio Linea Italia",
    "country": "IT",
-   "url": "https://rblive.it:8110//radio.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=www.radiolinea.it&sz=128"
+   "url": "https://rblive.it:8110//radio.mp3"
   },
   {
    "name": "LISTEN.moe",
    "country": "JP",
-   "url": "https://listen.moe/fallback",
-   "logo": "https://www.google.com/s2/favicons?domain=listen.moe&sz=128"
+   "url": "https://listen.moe/fallback"
   },
   {
    "name": "J-Pop Powerplay",
    "country": "JP",
-   "url": "https://kathy.torontocast.com:3560/",
-   "logo": "https://cdn-radiotime-logos.tunein.com/s260995g.png"
+   "url": "https://kathy.torontocast.com:3560/"
   },
   {
    "name": "BOX: Japan City Pop",
    "country": "JP",
-   "url": "https://play.streamafrica.net/japancitypop",
-   "logo": "https://www.google.com/s2/favicons?domain=boxradio.net&sz=128"
+   "url": "https://play.streamafrica.net/japancitypop"
   },
   {
    "name": "Jazz Sakura",
    "country": "JP",
-   "url": "https://kathy.torontocast.com:3330/;",
-   "logo": null
+   "url": "https://kathy.torontocast.com:3330/;"
   },
   {
    "name": "Big B Radio J-Pop",
    "country": "JP",
-   "url": "https://antares.dribbcast.com/proxy/jpop?mp=/s",
-   "logo": "https://www.google.com/s2/favicons?domain=bigbradio.net&sz=128"
+   "url": "https://antares.dribbcast.com/proxy/jpop?mp=/s"
   },
   {
    "name": "Radio SWH",
    "country": "LV",
-   "url": "https://live.radioswh.lv:8443/swh_lv",
-   "logo": "https://radioswhlv.lv/wp-content/uploads/2022/02/cropped-swh_lv_512_2-32x32.png"
+   "url": "https://live.radioswh.lv:8443/swh_lv"
   },
   {
    "name": "Alfa 91.3",
    "country": "MX",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/XHFAJ_FMAAC.aac",
-   "logo": "https://i.iheart.com/v3/re/new_assets/5ef0ca067ec97a064f3322c9"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/XHFAJ_FMAAC.aac"
   },
   {
    "name": "Joya 93.7",
    "country": "MX",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/XEJP_FMAAC.aac",
-   "logo": "https://www.google.com/s2/favicons?domain=www.joya937.mx&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/XEJP_FMAAC.aac"
   },
   {
    "name": "NPO Radio 2",
    "country": "NL",
-   "url": "https://icecast.omroep.nl/radio2-bb-mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=nporadio2.nl&sz=128"
+   "url": "https://icecast.omroep.nl/radio2-bb-mp3"
   },
   {
    "name": "NPO 3FM",
    "country": "NL",
-   "url": "https://icecast.omroep.nl/3fm-bb-mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=npo3fm.nl&sz=128"
+   "url": "https://icecast.omroep.nl/3fm-bb-mp3"
   },
   {
    "name": "KINK",
    "country": "NL",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KINK.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=kink.nl&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/KINK.mp3"
   },
   {
    "name": "Radio 538",
    "country": "NL",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=538.nl&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3"
   },
   {
    "name": "Sublime",
    "country": "NL",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=sublime.nl&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3"
   },
   {
    "name": "Radio 10",
    "country": "NL",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=radio10.nl&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO10.mp3"
   },
   {
    "name": "Radio Veronica",
    "country": "NL",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=radioveronica.nl&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/VERONICA.mp3"
   },
   {
    "name": "Qmusic",
    "country": "NL",
-   "url": "https://stream.qmusic.nl/qmusic/mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=qmusic.nl&sz=128"
+   "url": "https://stream.qmusic.nl/qmusic/mp3"
   },
   {
    "name": "Radioactive.FM 88.6",
    "country": "NZ",
-   "url": "https://radio123-gecko.radioca.st/radioactivefm",
-   "logo": "https://www.google.com/s2/favicons?domain=www.radioactive.fm&sz=128"
+   "url": "https://radio123-gecko.radioca.st/radioactivefm"
   },
   {
    "name": "MAD FM 106.7",
    "country": "NZ",
-   "url": "https://madfm-gecko.radioca.st/stream",
-   "logo": "https://www.madfm.net/favicon.ico"
+   "url": "https://madfm-gecko.radioca.st/stream"
   },
   {
    "name": "Vinyl Radio NZ",
    "country": "NZ",
-   "url": "https://s40.myradiostream.com:17794/listen.aac?",
-   "logo": "https://cdn.onlineradiobox.com/img/favicon-194x194.png"
+   "url": "https://s40.myradiostream.com:17794/listen.aac?"
   },
   {
    "name": "RFM",
    "country": "PT",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RFMAAC.aac",
-   "logo": "https://rfmsite-images.azureedge.net/icons/touch-icon-iphone-retina.png"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/RFMAAC.aac"
   },
   {
    "name": "Futura",
    "country": "PT",
-   "url": "https://s4.radio.co/s7e7b6c165/listen",
-   "logo": "https://www.google.com/s2/favicons?domain=www.radiofutura.pt&sz=128"
+   "url": "https://s4.radio.co/s7e7b6c165/listen"
   },
   {
    "name": "Rock FM Hard Rock",
    "country": "RO",
-   "url": "https://live.rockfm.ro/hard.rock",
-   "logo": "https://media.bauerradio.com/image/upload/c_crop,g_custom/v1606737505/brand_manager/stations/qyxv7nnrvwnnokjxrxgi.jpg"
+   "url": "https://live.rockfm.ro/hard.rock"
   },
   {
    "name": "Radio Impuls",
    "country": "RO",
-   "url": "https://live.radio-impuls.ro/stream",
-   "logo": "https://w7.pngwing.com/pngs/843/39/png-transparent-cluj-napoca-radio-impuls-paprika-radio-fm-broadcasting-radio-electronics-text-logo.png"
+   "url": "https://live.radio-impuls.ro/stream"
   },
   {
    "name": "Play Radio",
    "country": "RS",
-   "url": "https://stream.playradio.rs:8443/play.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=playradio.rs&sz=128"
+   "url": "https://stream.playradio.rs:8443/play.mp3"
   },
   {
    "name": "Cool Radio",
    "country": "RS",
-   "url": "https://live.coolradio.rs/cool320",
-   "logo": "https://www.google.com/s2/favicons?domain=coolradio.rs&sz=128"
+   "url": "https://live.coolradio.rs/cool320"
   },
   {
    "name": "Play Radio Party",
    "country": "RS",
-   "url": "https://stream.playradio.rs:8443/party.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=playradio.rs&sz=128"
+   "url": "https://stream.playradio.rs:8443/party.mp3"
   },
   {
    "name": "Laguna",
    "country": "RS",
-   "url": "https://live.radiolaguna.rs/laguna",
-   "logo": null
+   "url": "https://live.radiolaguna.rs/laguna"
   },
   {
    "name": "Fresh Rádio",
    "country": "SK",
-   "url": "https://icecast2.radionet.sk/freshradio.sk",
-   "logo": "https://www.google.com/s2/favicons?domain=www.freshradio.sk&sz=128"
+   "url": "https://icecast2.radionet.sk/freshradio.sk"
   },
   {
    "name": "Val 202",
    "country": "SI",
-   "url": "https://mp3.rtvslo.si/val202",
-   "logo": "https://www.google.com/s2/favicons?domain=val202.rtvslo.si&sz=128"
+   "url": "https://mp3.rtvslo.si/val202"
   },
   {
    "name": "947",
    "country": "ZA",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/FM947_SC",
-   "logo": "https://www.google.com/s2/favicons?domain=www.947.co.za&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/FM947_SC"
   },
   {
    "name": "Big B Radio K-Pop",
    "country": "KR",
-   "url": "https://antares.dribbcast.com/proxy/kpop?mp=/s",
-   "logo": "https://www.google.com/s2/favicons?domain=bigbradio.net&sz=128"
+   "url": "https://antares.dribbcast.com/proxy/kpop?mp=/s"
   },
   {
    "name": "LISTEN.moe K-Pop",
    "country": "KR",
-   "url": "https://listen.moe/kpop/fallback",
-   "logo": "https://listen.moe/favicon.ico"
+   "url": "https://listen.moe/kpop/fallback"
   },
   {
    "name": "LOS40",
    "country": "ES",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=los40.com&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40.mp3"
   },
   {
    "name": "Café del Mar",
    "country": "ES",
-   "url": "https://streams.radio.co/se1a320b47/listen",
-   "logo": "https://cafedelmar.com/apple-touch-icon.png"
+   "url": "https://streams.radio.co/se1a320b47/listen"
   },
   {
    "name": "LOS40 Classic",
    "country": "ES",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3",
-   "logo": "https://los40es00.epimg.net/estaticos/recursosgraficos/v1/img/app/los40_192.png"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40_CLASSIC.mp3"
   },
   {
    "name": "Costa Del Mar Smooth Jazz",
    "country": "ES",
-   "url": "https://radio4.cdm-radio.com:18024/stream-mp3-Smooth",
-   "logo": "https://www.google.com/s2/favicons?domain=www.cdm-smoothsax.com&sz=128"
+   "url": "https://radio4.cdm-radio.com:18024/stream-mp3-Smooth"
   },
   {
    "name": "Sveriges Radio P3",
    "country": "SE",
-   "url": "https://sverigesradio.se/topsy/direkt/164-hi-mp3",
-   "logo": "https://www.google.com/s2/favicons?domain=sverigesradio.se&sz=128"
+   "url": "https://sverigesradio.se/topsy/direkt/164-hi-mp3"
   },
   {
    "name": "Radio Swiss Jazz",
    "country": "CH",
-   "url": "https://stream.srg-ssr.ch/srgssr/rsj/mp3/128",
-   "logo": "https://www.google.com/s2/favicons?domain=radioswissjazz.ch&sz=128"
+   "url": "https://stream.srg-ssr.ch/srgssr/rsj/mp3/128"
   },
   {
    "name": "Radio Swiss Classic",
    "country": "CH",
-   "url": "https://stream.srg-ssr.ch/srgssr/rsc_de/mp3/128",
-   "logo": "https://www.google.com/s2/favicons?domain=radioswissclassic.ch&sz=128"
+   "url": "https://stream.srg-ssr.ch/srgssr/rsc_de/mp3/128"
   },
   {
    "name": "Radio Swiss Pop",
    "country": "CH",
-   "url": "https://stream.srg-ssr.ch/srgssr/rsp/mp3/128",
-   "logo": "https://www.google.com/s2/favicons?domain=radioswisspop.ch&sz=128"
+   "url": "https://stream.srg-ssr.ch/srgssr/rsp/mp3/128"
   },
   {
    "name": "SRF 3",
    "country": "CH",
-   "url": "https://stream.srg-ssr.ch/srgssr/srf3/mp3/128",
-   "logo": "https://www.google.com/s2/favicons?domain=srf.ch&sz=128"
+   "url": "https://stream.srg-ssr.ch/srgssr/srf3/mp3/128"
   },
   {
    "name": "Couleur 3",
    "country": "CH",
-   "url": "https://stream.srg-ssr.ch/srgssr/couleur3/mp3/128",
-   "logo": "https://www.google.com/s2/favicons?domain=www.rts.ch&sz=128"
+   "url": "https://stream.srg-ssr.ch/srgssr/couleur3/mp3/128"
   },
   {
    "name": "Süper FM",
    "country": "TR",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC",
-   "logo": "https://superfm.com.tr/favicon.ico"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC"
   },
   {
    "name": "Joy Türk",
    "country": "TR",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC?/",
-   "logo": "https://www.google.com/s2/favicons?domain=www.joyturk.com.tr&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC?/"
   },
   {
    "name": "Metro FM",
    "country": "TR",
-   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC?",
-   "logo": "https://www.google.com/s2/favicons?domain=www.metrofm.com.tr&sz=128"
+   "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC?"
   },
   {
    "name": "Alem FM",
    "country": "TR",
-   "url": "https://turkmedya.radyotvonline.net/alemfmaac",
-   "logo": "https://www.alemfm.com/assets/img/alemfm-apple-touch-icon.png"
+   "url": "https://turkmedya.radyotvonline.net/alemfmaac"
   },
   {
    "name": "Radio X",
    "country": "GB",
-   "url": "https://media-ssl.musicradio.com/RadioXUK",
-   "logo": "https://www.google.com/s2/favicons?domain=radiox.co.uk&sz=128"
+   "url": "https://media-ssl.musicradio.com/RadioXUK"
   },
   {
    "name": "Capital",
    "country": "GB",
-   "url": "https://media-ssl.musicradio.com/CapitalMP3",
-   "logo": "https://www.google.com/s2/favicons?domain=capitalfm.com&sz=128"
+   "url": "https://media-ssl.musicradio.com/CapitalMP3"
   },
   {
    "name": "Heart London",
    "country": "GB",
-   "url": "https://media-ssl.musicradio.com/HeartLondonMP3",
-   "logo": "https://www.google.com/s2/favicons?domain=heart.co.uk&sz=128"
+   "url": "https://media-ssl.musicradio.com/HeartLondonMP3"
   },
   {
    "name": "Smooth",
    "country": "GB",
-   "url": "https://media-ssl.musicradio.com/SmoothUKMP3",
-   "logo": "https://www.google.com/s2/favicons?domain=smoothradio.com&sz=128"
+   "url": "https://media-ssl.musicradio.com/SmoothUKMP3"
   },
   {
    "name": "Classic FM",
    "country": "GB",
-   "url": "https://media-ssl.musicradio.com/ClassicFMMP3",
-   "logo": "https://www.google.com/s2/favicons?domain=classicfm.com&sz=128"
+   "url": "https://media-ssl.musicradio.com/ClassicFMMP3"
   },
   {
    "name": "Radio Paradise",
    "country": "US",
-   "url": "https://stream.radioparadise.com/mp3-128",
-   "logo": "https://radioparadise.com/apple-touch-icon.png"
+   "url": "https://stream.radioparadise.com/mp3-128"
   },
   {
    "name": "Radio Paradise Mellow",
    "country": "US",
-   "url": "https://stream.radioparadise.com/mellow-128",
-   "logo": "https://radioparadise.com/apple-touch-icon.png"
+   "url": "https://stream.radioparadise.com/mellow-128"
   },
   {
    "name": "Radio Paradise Rock",
    "country": "US",
-   "url": "https://stream.radioparadise.com/rock-128",
-   "logo": "https://radioparadise.com/apple-touch-icon.png"
+   "url": "https://stream.radioparadise.com/rock-128"
   },
   {
    "name": "Radio Paradise Global",
    "country": "US",
-   "url": "https://stream.radioparadise.com/global-128",
-   "logo": "https://radioparadise.com/apple-touch-icon.png"
+   "url": "https://stream.radioparadise.com/global-128"
   },
   {
    "name": "Radio Paradise Serenity",
    "country": "US",
-   "url": "https://stream.radioparadise.com/serenity",
-   "logo": "https://radioparadise.com/apple-touch-icon.png"
+   "url": "https://stream.radioparadise.com/serenity"
   },
   {
    "name": "Jazz24",
    "country": "US",
-   "url": "https://knkx-live-a.edge.audiocdn.com/6285_128k",
-   "logo": "https://jazz24.org/apple-touch-icon.png"
+   "url": "https://knkx-live-a.edge.audiocdn.com/6285_128k"
   },
   {
    "name": "SomaFM Groove Salad",
    "country": "US",
-   "url": "https://ice1.somafm.com/groovesalad-128-mp3",
-   "logo": "https://somafm.com/logos/256/groovesalad256.png"
+   "url": "https://ice1.somafm.com/groovesalad-128-mp3"
   },
   {
    "name": "SomaFM Drone Zone",
    "country": "US",
-   "url": "https://ice1.somafm.com/dronezone-128-mp3",
-   "logo": "https://somafm.com/logos/256/dronezone256.png"
+   "url": "https://ice1.somafm.com/dronezone-128-mp3"
   },
   {
    "name": "SomaFM Secret Agent",
    "country": "US",
-   "url": "https://ice1.somafm.com/secretagent-128-mp3",
-   "logo": "https://somafm.com/logos/256/secretagent256.png"
+   "url": "https://ice1.somafm.com/secretagent-128-mp3"
   },
   {
    "name": "SomaFM Indie Pop Rocks!",
    "country": "US",
-   "url": "https://ice1.somafm.com/indiepop-128-mp3",
-   "logo": "https://somafm.com/logos/256/indiepop256.png"
+   "url": "https://ice1.somafm.com/indiepop-128-mp3"
   },
   {
    "name": "SomaFM Lush",
    "country": "US",
-   "url": "https://ice1.somafm.com/lush-128-mp3",
-   "logo": "https://somafm.com/logos/256/lush256.png"
+   "url": "https://ice1.somafm.com/lush-128-mp3"
   },
   {
    "name": "SomaFM Deep Space One",
    "country": "US",
-   "url": "https://ice1.somafm.com/deepspaceone-128-mp3",
-   "logo": "https://somafm.com/logos/256/deepspaceone256.png"
+   "url": "https://ice1.somafm.com/deepspaceone-128-mp3"
   },
   {
    "name": "SomaFM Space Station Soma",
    "country": "US",
-   "url": "https://ice1.somafm.com/spacestation-128-mp3",
-   "logo": "https://somafm.com/logos/256/spacestation256.png"
+   "url": "https://ice1.somafm.com/spacestation-128-mp3"
   },
   {
    "name": "SomaFM DEF CON Radio",
    "country": "US",
-   "url": "https://ice1.somafm.com/defcon-128-mp3",
-   "logo": "https://somafm.com/logos/256/defcon256.png"
+   "url": "https://ice1.somafm.com/defcon-128-mp3"
   },
   {
    "name": "SomaFM Beat Blender",
    "country": "US",
-   "url": "https://ice1.somafm.com/beatblender-128-mp3",
-   "logo": "https://somafm.com/logos/256/beatblender256.png"
+   "url": "https://ice1.somafm.com/beatblender-128-mp3"
   },
   {
    "name": "SomaFM Boot Liquor",
    "country": "US",
-   "url": "https://ice1.somafm.com/bootliquor-128-mp3",
-   "logo": "https://somafm.com/logos/256/bootliquor256.png"
+   "url": "https://ice1.somafm.com/bootliquor-128-mp3"
   },
   {
    "name": "SomaFM Sonic Universe",
    "country": "US",
-   "url": "https://ice1.somafm.com/sonicuniverse-128-mp3",
-   "logo": "https://somafm.com/logos/256/sonicuniverse256.png"
+   "url": "https://ice1.somafm.com/sonicuniverse-128-mp3"
   },
   {
    "name": "SomaFM The Trip",
    "country": "US",
-   "url": "https://ice1.somafm.com/thetrip-128-mp3",
-   "logo": "https://somafm.com/logos/256/thetrip256.jpg"
+   "url": "https://ice1.somafm.com/thetrip-128-mp3"
   },
   {
    "name": "SomaFM Underground 80s",
    "country": "US",
-   "url": "https://ice1.somafm.com/u80s-128-mp3",
-   "logo": "https://somafm.com/logos/256/u80s256.png"
+   "url": "https://ice1.somafm.com/u80s-128-mp3"
   },
   {
    "name": "SomaFM Left Coast 70s",
    "country": "US",
-   "url": "https://ice1.somafm.com/seventies-128-mp3",
-   "logo": "https://somafm.com/logos/256/seventies256.jpg"
+   "url": "https://ice1.somafm.com/seventies-128-mp3"
   },
   {
    "name": "SomaFM Fluid",
    "country": "US",
-   "url": "https://ice1.somafm.com/fluid-128-mp3",
-   "logo": "https://somafm.com/logos/256/fluid256.jpg"
+   "url": "https://ice1.somafm.com/fluid-128-mp3"
   },
   {
    "name": "SomaFM Folk Forward",
    "country": "US",
-   "url": "https://ice1.somafm.com/folkfwd-128-mp3",
-   "logo": "https://somafm.com/logos/256/folkfwd256.png"
+   "url": "https://ice1.somafm.com/folkfwd-128-mp3"
   },
   {
    "name": "SomaFM Suburbs of Goa",
    "country": "US",
-   "url": "https://ice1.somafm.com/suburbsofgoa-128-mp3",
-   "logo": "https://somafm.com/logos/256/suburbsofgoa256.png"
+   "url": "https://ice1.somafm.com/suburbsofgoa-128-mp3"
   },
   {
    "name": "SomaFM ThistleRadio",
    "country": "US",
-   "url": "https://ice1.somafm.com/thistle-128-mp3",
-   "logo": "https://somafm.com/logos/256/thistle256.jpg"
+   "url": "https://ice1.somafm.com/thistle-128-mp3"
   },
   {
    "name": "SomaFM cliqhop idm",
    "country": "US",
-   "url": "https://ice1.somafm.com/cliqhop-128-mp3",
-   "logo": "https://somafm.com/logos/256/cliqhop256.png"
+   "url": "https://ice1.somafm.com/cliqhop-128-mp3"
   },
   {
    "name": "SomaFM Dub Step Beyond",
    "country": "US",
-   "url": "https://ice1.somafm.com/dubstep-128-mp3",
-   "logo": "https://somafm.com/logos/256/dubstep256.png"
+   "url": "https://ice1.somafm.com/dubstep-128-mp3"
   },
   {
    "name": "SomaFM Metal Detector",
    "country": "US",
-   "url": "https://ice1.somafm.com/metal-128-mp3",
-   "logo": "https://somafm.com/logos/256/metal256.png"
+   "url": "https://ice1.somafm.com/metal-128-mp3"
   },
   {
    "name": "SomaFM Heavyweight Reggae",
    "country": "US",
-   "url": "https://ice1.somafm.com/reggae-128-mp3",
-   "logo": "https://somafm.com/logos/256/reggae256.png"
+   "url": "https://ice1.somafm.com/reggae-128-mp3"
   },
   {
    "name": "SomaFM Vaporwaves",
    "country": "US",
-   "url": "https://ice1.somafm.com/vaporwaves-128-mp3",
-   "logo": "https://somafm.com/logos/256/vaporwaves256.png"
+   "url": "https://ice1.somafm.com/vaporwaves-128-mp3"
   },
   {
    "name": "SomaFM Synphaera",
    "country": "US",
-   "url": "https://ice1.somafm.com/synphaera-128-mp3",
-   "logo": "https://somafm.com/logos/256/synphaera256.jpg"
+   "url": "https://ice1.somafm.com/synphaera-128-mp3"
   },
   {
    "name": "SomaFM PopTron",
    "country": "US",
-   "url": "https://ice1.somafm.com/poptron-128-mp3",
-   "logo": "https://somafm.com/logos/256/poptron256.png"
+   "url": "https://ice1.somafm.com/poptron-128-mp3"
   },
   {
    "name": "SomaFM Illinois Street Lounge",
    "country": "US",
-   "url": "https://ice1.somafm.com/illstreet-128-mp3",
-   "logo": "https://somafm.com/logos/256/illstreet256.jpg"
+   "url": "https://ice1.somafm.com/illstreet-128-mp3"
   },
   {
    "name": "SomaFM Digitalis",
    "country": "US",
-   "url": "https://ice1.somafm.com/digitalis-128-mp3",
-   "logo": "https://somafm.com/logos/256/digitalis256.png"
+   "url": "https://ice1.somafm.com/digitalis-128-mp3"
   },
   {
    "name": "SomaFM Covers",
    "country": "US",
-   "url": "https://ice1.somafm.com/covers-128-mp3",
-   "logo": "https://somafm.com/logos/256/covers256.png"
+   "url": "https://ice1.somafm.com/covers-128-mp3"
   }
  ],
  "countries": {

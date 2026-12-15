@@ -56,3 +56,12 @@ Pushes to main that touch `omniradio/` run `.github/workflows/deploy.yml`, which
 `Dockerfile` (nginx serving the files, with `nowplaying.ts` transpiled to JS under the same
 name), pushes it to GHCR and applies `deploy/` to the cluster at omniradio.app. The repo
 needs the `KUBE_CONFIG` and `GHCR_PULL_TOKEN` secrets, as in the main omniradio repo.
+
+## License
+
+Copyright © 2026 Dejan Simic ([@dejan](https://github.com/dejan)). Omni Radio is free software,
+licensed under the [GNU Affero General Public License v3.0 or later](../LICENSE). If you run
+a modified version on a server, the AGPL asks you to offer its source to the people using it.
+
+`vendor/cuelume.js` is by Daniel Belyi and stays under its own MIT license
+(`vendor/cuelume.LICENSE`).
