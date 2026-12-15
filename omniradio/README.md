@@ -59,7 +59,7 @@ needs the `KUBE_CONFIG` and `GHCR_PULL_TOKEN` secrets, as in the main omniradio 
 
 ## License
 
-Copyright © 2026 Dejan ([@dejan](https://github.com/dejan)). Omni Radio is free software,
+Copyright © 2026 Dejan Simic ([@dejan](https://github.com/dejan)). Omni Radio is free software,
 licensed under the [GNU Affero General Public License v3.0 or later](../LICENSE). If you run
 a modified version on a server, the AGPL asks you to offer its source to the people using it.
 
