@@ -177,6 +177,9 @@
     color: var(--fg); padding: 4px 10px; font: 12px var(--sans); outline: none;
   }
   #stations input:focus { border-color: rgb(var(--ink) / 0.3); }
+  /* The hint takes the theme's ink, not the browser's grey, which sinks into Cobalt and the light themes. 80% keeps it
+     dimmer than typed text and still at about 4.5:1 or better on every theme (Cobalt is the lowest). */
+  #stations input::placeholder { color: color-mix(in srgb, var(--fg) 80%, var(--bg)); opacity: 1; }
 
   #history ol { list-style: none; margin: 0 -6px; padding: 0; font: 12px/1.75 var(--mono); overflow-y: auto; overflow-x: hidden;   /* the links slide in from past the right edge */ flex: 1; min-height: 0; }
   #history li { display: flex; gap: 12px; padding: 0 6px; border-radius: 4px; color: var(--muted); white-space: nowrap; }
