@@ -14,7 +14,7 @@
   <sub><a href="media/omni-radio-ad.mp4">Watch the ad with sound</a></sub>
 </p>
 
-Five stations sit around a dial, and the bars around it move with the music.
+Five stations sit around a dial.
 Turn the dial to change station, see the song that's on, and find it again
 later. It runs in the browser and installs as an app. No account needed.
 
@@ -31,12 +31,6 @@ later. It runs in the browser and installs as an app. No account needed.
   switching.
 - **Never lose a song.** Every song you hear goes into **Recently played**,
   with Spotify and YouTube links and a copy button, so you can find it later.
-- **Bars that move with the music.** On stations that allow it, the bars
-  around the dial are the real sound: lows in the middle, highs at the edges.
-- **Your favourites first.** Omni Radio keeps track of how long you listen to
-  each station, so you can sort the list by what you play most.
-- **Ten themes.** Cobalt, Lemon, Prism, Graphite, Noir, Amber, Phosphor,
-  Midnight, Paper and Sage. Pick one from the button at the top right.
 - **An app of its own.** Install it from your browser (or **Add to Home
   Screen** on iPhone and iPad) and it opens in its own window, even offline.
   The streams still need a connection.
@@ -44,6 +38,15 @@ later. It runs in the browser and installs as an app. No account needed.
 <p align="center">
   <img src="media/app.png" width="420" alt="Omni Radio installed as an app, playing 99 Luftballons by Nena on Radio Paradise, with recently played songs below the dial">
 </p>
+
+## Themes
+
+Ten of them, picked from the button at the top right.
+
+<table>
+  <tr><td align="center"><img src="media/themes/cobalt.png" width="150" alt="Omni Radio in the Cobalt theme"><br><sub>Cobalt</sub></td><td align="center"><img src="media/themes/lemon.png" width="150" alt="Omni Radio in the Lemon theme"><br><sub>Lemon</sub></td><td align="center"><img src="media/themes/prism.png" width="150" alt="Omni Radio in the Prism theme"><br><sub>Prism</sub></td><td align="center"><img src="media/themes/graphite.png" width="150" alt="Omni Radio in the Graphite theme"><br><sub>Graphite</sub></td><td align="center"><img src="media/themes/noir.png" width="150" alt="Omni Radio in the Noir theme"><br><sub>Noir</sub></td></tr>
+  <tr><td align="center"><img src="media/themes/amber.png" width="150" alt="Omni Radio in the Amber theme"><br><sub>Amber</sub></td><td align="center"><img src="media/themes/phosphor.png" width="150" alt="Omni Radio in the Phosphor theme"><br><sub>Phosphor</sub></td><td align="center"><img src="media/themes/midnight.png" width="150" alt="Omni Radio in the Midnight theme"><br><sub>Midnight</sub></td><td align="center"><img src="media/themes/paper.png" width="150" alt="Omni Radio in the Paper theme"><br><sub>Paper</sub></td><td align="center"><img src="media/themes/sage.png" width="150" alt="Omni Radio in the Sage theme"><br><sub>Sage</sub></td></tr>
+</table>
 
 ## Get started
 
