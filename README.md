@@ -36,10 +36,6 @@ and there's nothing to sign up for.
   Screen** on iPhone and iPad) and it opens in its own window, even offline.
   The streams still need a connection.
 
-<p align="center">
-  <img src="media/app.png" width="420" alt="Omni Radio installed as an app, playing 99 Luftballons by Nena on Radio Paradise, with recently played songs below the dial">
-</p>
-
 ## Themes
 
 Ten of them, picked from the button at the top right.
