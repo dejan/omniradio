@@ -1,13 +1,6 @@
-<p align="center">
-  <img src="omniradio/icons/icon-192.png" width="96" alt="Omni Radio icon">
-</p>
+# Omni Radio
 
-<h1 align="center">Omni Radio</h1>
-
-<p align="center">
-  Internet radio on a dial: stations from around the world, with what's playing on each.<br>
-  <a href="https://omniradio.app"><b>Listen at omniradio.app</b></a>
-</p>
+[Internet radio](https://dejan.github.io/omniradio/) on a dial: stations from around the world, with what's playing on each.
 
 ## Features
 
@@ -28,16 +21,6 @@
   <tr><td align="center"><img src="media/themes/cobalt.png" width="150" alt="Omni Radio in the Cobalt theme"><br><sub>Cobalt</sub></td><td align="center"><img src="media/themes/lemon.png" width="150" alt="Omni Radio in the Lemon theme"><br><sub>Lemon</sub></td><td align="center"><img src="media/themes/prism.png" width="150" alt="Omni Radio in the Prism theme"><br><sub>Prism</sub></td><td align="center"><img src="media/themes/graphite.png" width="150" alt="Omni Radio in the Graphite theme"><br><sub>Graphite</sub></td><td align="center"><img src="media/themes/noir.png" width="150" alt="Omni Radio in the Noir theme"><br><sub>Noir</sub></td></tr>
   <tr><td align="center"><img src="media/themes/amber.png" width="150" alt="Omni Radio in the Amber theme"><br><sub>Amber</sub></td><td align="center"><img src="media/themes/phosphor.png" width="150" alt="Omni Radio in the Phosphor theme"><br><sub>Phosphor</sub></td><td align="center"><img src="media/themes/midnight.png" width="150" alt="Omni Radio in the Midnight theme"><br><sub>Midnight</sub></td><td align="center"><img src="media/themes/paper.png" width="150" alt="Omni Radio in the Paper theme"><br><sub>Paper</sub></td><td align="center"><img src="media/themes/sage.png" width="150" alt="Omni Radio in the Sage theme"><br><sub>Sage</sub></td></tr>
 </table>
-
-## Get started
-
-1. Open [omniradio.app](https://omniradio.app).
-2. Press **space**, or tap the middle of the dial, to start playing.
-3. Turn the dial to another station, or open the station list below it and
-   search for one.
-
-To install it, use your browser's **Install** button in the address bar, or
-**Share → Add to Home Screen** on iPhone and iPad.
 
 ## For developers
 
