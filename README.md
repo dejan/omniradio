@@ -9,10 +9,6 @@
   <a href="https://omniradio.app"><b>Listen at omniradio.app</b></a>
 </p>
 
-<p align="center">
-  <img src="media/omni-radio-ad.gif" width="300" alt="Omni Radio ad: the app tunes from station to station, opens Recently played and ends on omniradio.app">
-</p>
-
 ## Features
 
 - **Stations.** About 140 stations from 39 countries, searchable by name. The
