@@ -10,14 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="media/omni-radio-ad.mp4"><img src="media/omni-radio-ad.gif" width="300" alt="Omni Radio ad: the app tunes from station to station, opens Recently played and ends on omniradio.app"></a>
+  <img src="media/omni-radio-ad.gif" width="300" alt="Omni Radio ad: the app tunes from station to station, opens Recently played and ends on omniradio.app">
 </p>
 
 ## Features
 
-- **Presets.** The dial holds five stations. Change station with
-  <kbd>←</kbd> <kbd>→</kbd>, a scroll or a swipe, or press <kbd>1</kbd>–<kbd>5</kbd>.
-  A station picked from the list replaces the preset that's on.
 - **Stations.** About 140 stations from 39 countries, searchable by name. The
   list can be sorted A–Z or by how long you've listened to each one.
 - **Now playing.** Artist and title for the station that's on and for the
@@ -25,14 +22,11 @@
 - **Recently played.** The songs you've heard, with the time and station, and
   links to search for each one on Spotify or YouTube or copy its title.
 - **Install.** It's a PWA, so it can be installed from the browser (or added
-  to the Home Screen on iPhone and iPad). The app opens offline; the streams
-  still need a connection.
+  to the Home Screen on iPhone and iPad).
 - **Local only.** Presets, volume, theme, history and play time are stored in
   the browser. There's no account.
 
 ## Themes
-
-Picked from the button at the top right. Cobalt is the default.
 
 <table>
   <tr><td align="center"><img src="media/themes/cobalt.png" width="150" alt="Omni Radio in the Cobalt theme"><br><sub>Cobalt</sub></td><td align="center"><img src="media/themes/lemon.png" width="150" alt="Omni Radio in the Lemon theme"><br><sub>Lemon</sub></td><td align="center"><img src="media/themes/prism.png" width="150" alt="Omni Radio in the Prism theme"><br><sub>Prism</sub></td><td align="center"><img src="media/themes/graphite.png" width="150" alt="Omni Radio in the Graphite theme"><br><sub>Graphite</sub></td><td align="center"><img src="media/themes/noir.png" width="150" alt="Omni Radio in the Noir theme"><br><sub>Noir</sub></td></tr>
@@ -48,17 +42,6 @@ Picked from the button at the top right. Cobalt is the default.
 
 To install it, use your browser's **Install** button in the address bar, or
 **Share → Add to Home Screen** on iPhone and iPad.
-
-## Keys and gestures
-
-| Do this | Keyboard | Touch |
-| --- | --- | --- |
-| Play or stop | <kbd>space</kbd> | tap the middle |
-| Change station | <kbd>←</kbd> <kbd>→</kbd> or scroll | swipe sideways or tap a station |
-| Jump to a preset | <kbd>1</kbd>–<kbd>5</kbd> | tap a station |
-| Volume | <kbd>↑</kbd> <kbd>↓</kbd> | the speaker button |
-| Show or hide the panel | <kbd>p</kbd> | the arrow at the bottom right |
-
 
 ## For developers
 
@@ -105,11 +88,6 @@ Any static host works once `nowplaying.ts` is built to JS.
 - **Social card.** Links to the site unfurl with `og.png`, drawn by
   `social/card.html`. Run `bun run card` to render it again with headless
   Chrome.
-- **The ad.** The middle of the ad is footage of the real app in Cobalt, filmed
-  in headless Chrome at 9:16 with a stepped clock and stand-in streams and song
-  titles; the bars are driven by the ad's own soundtrack. `media/omni-radio-ad.html` adds the intro, captions, keys and end
-  card around it, and `renderWithApp(t, frame)` draws each frame for the video.
-  Opened on its own, it plays a drawn version of the dial instead.
 
 ### Deploy
 
