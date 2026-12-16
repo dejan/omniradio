@@ -70,19 +70,12 @@ Any static host works once `nowplaying.ts` is built to JS.
 
 ### Deploy
 
-Pushes to `main` that change `omniradio/` run
-`.github/workflows/deploy.yml`. It builds `omniradio/Dockerfile` (nginx
-serving the files, with `nowplaying.ts` transpiled to JS under the same name),
-pushes the image to GHCR and applies `omniradio/deploy/` to the cluster at
-omniradio.app. The repo needs the `KUBE_CONFIG` and `GHCR_PULL_TOKEN`
-secrets.
-
-`.github/workflows/pages.yml` publishes the same files to GitHub Pages on the
-same pushes: it builds `nowplaying.ts` to `nowplaying.js` (Pages would serve a
-`.ts` file as video, which a browser won't load as a module) and points
-`index.html` and `sw.js` at it. Every path in the page is relative, so it works
-at `dejan.github.io/omniradio/` and at the root of a custom domain set under
-**Settings › Pages**.
+Pushes to `main` that change `omniradio/` run `.github/workflows/pages.yml`,
+which publishes the site to GitHub Pages. It builds `nowplaying.ts` to
+`nowplaying.js` (Pages would serve a `.ts` file as video, which a browser won't
+load as a module) and points `index.html` and `sw.js` at it. Every path in the
+page is relative, so it works at `dejan.github.io/omniradio/` and at the root
+of the custom domain set under **Settings › Pages**.
 
 ## Credits
 
