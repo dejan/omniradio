@@ -371,12 +371,30 @@ import("./vendor/cuelume.js").then((m) => {
   // analyser so the dial shows the real spectrum, and a plain one for stations
   // that send no CORS headers (they play, but the page can't read them, so the
   // spectrum is simulated). As in the app, stop drops the connection.
+  //
+  // A station that was playing and drops (an error, the stream ending, or stuck
+  // buffering) is tuned in again a few times, waiting longer each time, and shows
+  // as tuning meanwhile. A station that never started goes straight to "no signal".
   // ===========================================================================
+  /** Waits before each reconnect; after the last, the station shows "no signal". */
+  const RECONNECT_MS = [1000, 3000, 8000, 20000];
+  /** Playing this long counts as a good connection: the next drop gets every reconnect again. */
+  const STABLE_MS = 30_000;
+  /** Buffering this long, once it has played, counts as a drop. */
+  const STALL_MS = 15_000;
+
   class Radio {
     status = "stopped";           // stopped | loading | playing | error
     real = false;                 // spectrum comes from the audio itself
     session = 0;
     active = null;
+    url = null;                   // the station tuned in, kept for reconnecting
+    reached = false;              // it has played since it was tuned in
+    retries = 0;                  // reconnects since it last played well
+    playingSince = 0;
+    lasted = 0;                   // how long the last stretch of playing went on
+    retryTimer = 0;
+    stallTimer = 0;
 
     constructor(onChange) {
       this.onChange = onChange;
@@ -386,11 +404,20 @@ import("./vendor/cuelume.js").then((m) => {
       for (const a of [this.cors, this.plain]) {
         a.preload = "none";
         const mine = () => this.active === a && (this.status === "loading" || this.status === "playing");
-        a.addEventListener("playing", () => mine() && this.set("playing"));
-        a.addEventListener("waiting", () => mine() && this.set("loading"));
+        a.addEventListener("playing", () => { if (mine()) { clearTimeout(this.stallTimer); this.playing(); } });
+        a.addEventListener("waiting", () => {
+          if (!mine()) return;
+          this.set("loading");
+          clearTimeout(this.stallTimer);
+          this.stallTimer = setTimeout(() => mine() && this.status === "loading" && this.fail(), STALL_MS);
+        });
         a.addEventListener("error", () => mine() && this.fail());
         a.addEventListener("ended", () => mine() && this.fail());
       }
+      // Back online: don't wait out the backoff.
+      window.addEventListener("online", () => {
+        if (this.url && this.reached && (this.retryTimer || this.status === "error")) this.play(this.url, true);
+      });
     }
 
     graph() {
@@ -406,8 +433,11 @@ import("./vendor/cuelume.js").then((m) => {
       this.setVolume(volume);
     }
 
-    async play(url) {
+    /** Tunes in `url`; `reconnect` keeps the count of tries for a station that dropped. */
+    async play(url, reconnect = false) {
       const session = this.teardown();
+      this.url = url;
+      if (!reconnect) { this.reached = false; this.retries = 0; this.lasted = 0; }
       this.set("loading");
       this.graph();
       void this.ctx.resume();
@@ -418,7 +448,7 @@ import("./vendor/cuelume.js").then((m) => {
           if (session !== this.session) return;
           this.active = a;
           this.real = a === this.cors;
-          return this.set("playing");
+          return this.playing();
         } catch (e) {
           if (session !== this.session) return;
           a.removeAttribute("src"); a.load();
@@ -448,6 +478,8 @@ import("./vendor/cuelume.js").then((m) => {
       this.session++;
       this.active = null;
       this.real = false;
+      clearTimeout(this.retryTimer); this.retryTimer = 0;
+      clearTimeout(this.stallTimer); this.stallTimer = 0;
       for (const a of [this.cors, this.plain]) {
         a.pause();
         if (a.hasAttribute("src")) { a.removeAttribute("src"); a.load(); }
@@ -455,8 +487,30 @@ import("./vendor/cuelume.js").then((m) => {
       return this.session;
     }
 
-    fail() { this.teardown(); this.set("error"); }
-    set(s) { this.status = s; this.onChange(); }
+    playing() {
+      if (this.status !== "playing") this.playingSince = Date.now();
+      this.reached = true;
+      this.set("playing");
+    }
+
+    /** The stream failed: reconnect if it had been playing and there are tries left, else "no signal". */
+    fail() {
+      // How long it played before this drop (a stall shows as loading first).
+      const lasted = this.status === "playing" ? Date.now() - this.playingSince : this.lasted;
+      this.lasted = 0;
+      this.teardown();
+      if (lasted > STABLE_MS) this.retries = 0;
+      if (this.reached && this.retries < RECONNECT_MS.length) {
+        const url = this.url;
+        this.retryTimer = setTimeout(() => { this.retryTimer = 0; this.play(url, true); }, RECONNECT_MS[this.retries++]);
+        return this.set("loading");
+      }
+      this.set("error");
+    }
+    set(s) {
+      if (this.status === "playing" && s !== "playing") this.lasted = Date.now() - this.playingSince;
+      this.status = s; this.onChange();
+    }
   }
 
   const playLabels = document.querySelectorAll(".play-label");

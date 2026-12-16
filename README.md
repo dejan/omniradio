@@ -53,6 +53,10 @@ Any static host works once `nowplaying.ts` is built to JS.
 - **Spectrum.** Stations that allow cross-origin reads play through a Web
   Audio analyser, so the bars are the real audio. The rest play through a
   plain `<audio>` element with a simulated spectrum.
+- **Reconnecting.** A station that was playing and drops (an error, the
+  stream ending, or 15 s stuck buffering) is tuned in again after 1, 3, 8
+  and 20 s, and right away when the browser comes back online. A station
+  that never started shows "no signal" straight away.
 - **Presets.** There are always five, and the station that's on is always one
   of them. A station picked from the list replaces the preset that's on, and
   one that's already a preset swaps places with it. Presets, volume and the
