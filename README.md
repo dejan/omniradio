@@ -1,6 +1,6 @@
 # Omni Radio
 
-[Stylish internet radio](https://dejan.github.io/omniradio/) delivered as PWA - install it on your desktop. It's completely free without any ads and without tracking.
+[Stylish internet radio](https://dejan.github.io/omniradio/) delivered as PWA (installable on your desktop). It's completely free without any ads and without tracking.
 
 ## Features
 
