@@ -1,6 +1,6 @@
 # Omni Radio
 
-[Internet radio](https://dejan.github.io/omniradio/) on a dial: stations from around the world, with what's playing on each.
+[Stylish internet radio](https://dejan.github.io/omniradio/) delivered as PWA - install it on your desktop. It's completely free without any ads and without tracking.
 
 ## Features
 
