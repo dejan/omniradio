@@ -120,6 +120,13 @@ pushes the image to GHCR and applies `omniradio/deploy/` to the cluster at
 omniradio.app. The repo needs the `KUBE_CONFIG` and `GHCR_PULL_TOKEN`
 secrets.
 
+`.github/workflows/pages.yml` publishes the same files to GitHub Pages on the
+same pushes: it builds `nowplaying.ts` to `nowplaying.js` (Pages would serve a
+`.ts` file as video, which a browser won't load as a module) and points
+`index.html` and `sw.js` at it. Every path in the page is relative, so it works
+at `dejan.github.io/omniradio/` and at the root of a custom domain set under
+**Settings › Pages**.
+
 ## Credits
 
 - [cuelume](https://github.com/danielwh2/cuelume) by Daniel Belyi for the

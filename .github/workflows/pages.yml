@@ -1,0 +1,64 @@
+# Publishes the dial to GitHub Pages: dejan.github.io/omniradio, or the custom domain
+# set under Settings › Pages (omniradio.app).
+#
+# - Runs on pushes to main that change the site.
+# - Can be run by hand (Actions › pages › Run workflow).
+#
+# Pages serves .ts files as video/mp2t, which browsers refuse as a module, so here
+# nowplaying.ts is built to nowplaying.js and the page and service worker are pointed at it.
+# Every path in the page is relative, so the same files work under /omniradio/ and at a
+# domain's root.
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["omniradio/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+# One deploy at a time; a newer one waits rather than cancelling a deploy in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: omniradio
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Build the site
+        run: |
+          mkdir -p ../_site
+          cp -r index.html stations.json sw.js favicon.svg og.png manifest.webmanifest icons vendor ../_site/
+          bun build nowplaying.ts --no-bundle --outfile=../_site/nowplaying.js
+          sed -i 's#"\./nowplaying\.ts"#"./nowplaying.js"#' ../_site/index.html
+          sed -i 's#"nowplaying\.ts"#"nowplaying.js"#' ../_site/sw.js
+          # Fail rather than publish a page that still asks for the .ts file.
+          ! grep -nE '"(\./)?nowplaying\.ts"' ../_site/index.html ../_site/sw.js
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
