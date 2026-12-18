@@ -2,6 +2,8 @@
 
 [Stylish internet radio](https://dejan.github.io/omniradio/) delivered as PWA (installable on your desktop). It's completely free without any ads and without tracking.
 
+<p align="center"><img src="media/omni-radio.gif" width="360" alt="Omni Radio tuning through its five presets, the spectrum bars jumping to each station, then switching between the Lemon, Prism, Noir and Paper themes"></p>
+
 ## Features
 
 - **Stations.** About 140 stations from 39 countries, searchable by name. The
