@@ -2,7 +2,7 @@
 
 [Stylish internet radio](https://dejan.github.io/omniradio/) delivered as PWA (installable on your desktop). It's completely free without any ads and without tracking.
 
-<p align="center"><img src="media/omni-radio.gif" width="180" alt="Omni Radio tuning through its five presets with the spectrum bars jumping, the recently played list filling up, then switching between the Lemon, Prism, Noir and Paper themes"></p>
+<p align="center"><img src="media/omni-radio.gif" width="360" alt="Omni Radio tuning through its five presets with the spectrum bars jumping, the recently played list filling up, then switching between the Lemon, Prism, Noir and Paper themes"></p>
 
 ## Features
 
