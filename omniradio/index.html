@@ -781,6 +781,20 @@ import("./vendor/cuelume.js").then((m) => {
     youtube: { title: "Search on YouTube", url: (q) => `https://www.youtube.com/results?search_query=${q}`, ...toPaths(MARKS.youtube) },
     copy: { title: "Copy track info", ...toPaths(MARKS.copy) },
   };
+  /** Spotify's app, where it's installed (its spotify: link), else its web player. The app taking the link
+      blurs or hides the page; if neither happens soon, there's no app, so the web search opens instead. */
+  function openSpotify(title) {
+    const q = encodeURIComponent(title);
+    let left = false;
+    const gone = () => { left = true; };
+    window.addEventListener("blur", gone, { once: true });
+    document.addEventListener("visibilitychange", gone, { once: true });
+    location.href = `spotify:search:${q}`;
+    setTimeout(() => {
+      window.removeEventListener("blur", gone); document.removeEventListener("visibilitychange", gone);
+      if (!left) window.open(LINKS.spotify.url(q), "_blank", "noopener");
+    }, 900);
+  }
   // After a copy, the copy mark turns into a tick for a moment.
   const COPIED = toPaths(MARKS.copied);
   let copiedAt = -Infinity;
@@ -974,6 +988,7 @@ import("./vendor/cuelume.js").then((m) => {
     const link = linkAt(e);
     if (link?.id === "copy") return void navigator.clipboard?.writeText(titles[current.url]).then(() => { copiedAt = performance.now(); cue.play("success"); toast("Copied"); });
     if (link) cue.play("tap");
+    if (link?.id === "spotify") return void openSpotify(titles[current.url]);
     if (link) return void window.open(LINKS[link.id].url(encodeURIComponent(titles[current.url])), "_blank", "noopener");
     const s = sectorAt(e);
     if (s === "centre") return toggle();
@@ -1224,7 +1239,7 @@ import("./vendor/cuelume.js").then((m) => {
   /** Spotify, YouTube and copy for a song, each coming in a beat after the one before (unless `still`). */
   function acts(h, still) {
     const q = encodeURIComponent(h.title);
-    const a = (id, i) => `<a href="${esc(LINKS[id].url(q))}" target="_blank" rel="noopener" style="--i:${i}" data-cuelume-tap title="${LINKS[id].title}" aria-label="${LINKS[id].title}">${icon(MARKS[id])}</a>`;
+    const a = (id, i) => `<a href="${esc(LINKS[id].url(q))}" target="_blank" rel="noopener" data-link="${id}" style="--i:${i}" data-cuelume-tap title="${LINKS[id].title}" aria-label="${LINKS[id].title}">${icon(MARKS[id])}</a>`;
     return `<span class="acts${still ? " still" : ""}">${a("spotify", 0)}${a("youtube", 1)}` +
       `<button class="copy" style="--i:2" title="${LINKS.copy.title}" aria-label="${LINKS.copy.title}">${icon(MARKS.copy)}</button></span>`;
   }
@@ -1247,6 +1262,7 @@ import("./vendor/cuelume.js").then((m) => {
     if (tune) return void choose(byUrl.get(tune.dataset.url));
     const li = e.target.closest("li[data-at]"); if (!li) return;
     const h = history.find((x) => x.at === +li.dataset.at); if (!h) return;
+    if (e.target.closest("a[data-link=spotify]") && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); return void openSpotify(h.title); }
     const copy = e.target.closest("button.copy");
     if (copy) {
       navigator.clipboard?.writeText(h.title).then(() => {
